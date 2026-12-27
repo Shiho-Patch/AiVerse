@@ -734,6 +734,7 @@ class PluginsViewModel @Inject constructor(
         val official = PluginOfficialRepositories.isOfficial(normalizedRepository)
         viewModelScope.launch(Dispatchers.IO) {
             var stagedToken: String? = null
+            var terminalState: PluginImportState? = null
             try {
                 val operationContext = currentCoroutineContext()
                 val packageFile = try {
@@ -742,60 +743,62 @@ class PluginsViewModel @Inject constructor(
                     throw e
                 } catch (e: Exception) {
                     FileLogger.w(TAG, "从仓库下载插件包失败: ${asset.name}", e)
-                    _importState.value = PluginImportState.Failed(
+                    terminalState = PluginImportState.Failed(
                         errors = emptyList(),
                         messageRes = R.string.plugins_error_download_failed
                     )
-                    return@launch
+                    null
                 }
-                val result = try {
-                    withContext(NonCancellable) {
-                        operationContext.ensureActive()
-                        packageFile.file.inputStream().use { input ->
-                            manager.preview(input).also { previewResult ->
-                                if (previewResult is PluginPreviewResult.Ready) {
-                                    stagedToken = previewResult.preview.token
+                if (packageFile != null) {
+                    val result = try {
+                        withContext(NonCancellable) {
+                            operationContext.ensureActive()
+                            packageFile.file.inputStream().use { input ->
+                                manager.preview(input).also { previewResult ->
+                                    if (previewResult is PluginPreviewResult.Ready) {
+                                        stagedToken = previewResult.preview.token
+                                    }
                                 }
                             }
                         }
-                    }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    FileLogger.w(TAG, "读取仓库下载的插件包失败: ${asset.name}", e)
-                    PluginPreviewResult.Failed(listOf(PluginError(PluginErrorCode.ARCHIVE_UNREADABLE)))
-                } finally {
-                    if (!packageFile.file.delete() && packageFile.file.exists()) {
-                        FileLogger.w(TAG, "删除已读取的插件包失败: ${packageFile.file.name}")
-                    }
-                }
-                operationContext.ensureActive()
-                _importState.value = when (result) {
-                    is PluginPreviewResult.Ready -> {
-                        if (!repositoryAssetIdentityMatches(
-                                result.preview.manifest,
-                                asset,
-                                normalizedRepository
-                            )
-                        ) {
-                            PluginImportState.Failed(listOf(PluginError(PluginErrorCode.CONTENT_INVALID, asset.name)))
-                        } else {
-                            stagedToken = null
-                            PluginImportState.Preview(
-                                preview = result.preview,
-                                origin = PluginInstallOrigin(
-                                    kind = PluginInstallOrigin.KIND_REPOSITORY,
-                                    repository = normalizedRepository,
-                                    sourceName = repositoryDisplayName(normalizedRepository),
-                                    official = official
-                                ),
-                                expectedRepository = if (official) null else normalizedRepository,
-                                sourceLabel = repositoryDisplayName(normalizedRepository),
-                                officialSource = official
-                            )
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        FileLogger.w(TAG, "读取仓库下载的插件包失败: ${asset.name}", e)
+                        PluginPreviewResult.Failed(listOf(PluginError(PluginErrorCode.ARCHIVE_UNREADABLE)))
+                    } finally {
+                        if (!packageFile.file.delete() && packageFile.file.exists()) {
+                            FileLogger.w(TAG, "删除已读取的插件包失败: ${packageFile.file.name}")
                         }
                     }
-                    is PluginPreviewResult.Failed -> PluginImportState.Failed(result.errors)
+                    operationContext.ensureActive()
+                    terminalState = when (result) {
+                        is PluginPreviewResult.Ready -> {
+                            if (!repositoryAssetIdentityMatches(
+                                    result.preview.manifest,
+                                    asset,
+                                    normalizedRepository
+                                )
+                            ) {
+                                PluginImportState.Failed(listOf(PluginError(PluginErrorCode.CONTENT_INVALID, asset.name)))
+                            } else {
+                                stagedToken = null
+                                PluginImportState.Preview(
+                                    preview = result.preview,
+                                    origin = PluginInstallOrigin(
+                                        kind = PluginInstallOrigin.KIND_REPOSITORY,
+                                        repository = normalizedRepository,
+                                        sourceName = repositoryDisplayName(normalizedRepository),
+                                        official = official
+                                    ),
+                                    expectedRepository = if (official) null else normalizedRepository,
+                                    sourceLabel = repositoryDisplayName(normalizedRepository),
+                                    officialSource = official
+                                )
+                            }
+                        }
+                        is PluginPreviewResult.Failed -> PluginImportState.Failed(result.errors)
+                    }
                 }
             } catch (e: CancellationException) {
                 if (_importState.value is PluginImportState.Reading) {
@@ -815,6 +818,8 @@ class PluginsViewModel @Inject constructor(
                     }
                 }
             }
+            // 终态在清理完成后再发布：调用方看到 Failed/Preview 时安装包与暂存预览已处理完。
+            terminalState?.let { _importState.value = it }
         }
     }
 
