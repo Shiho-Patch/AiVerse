@@ -473,7 +473,7 @@ mapping 必须是**同一次构建**的，不同构建之间不能混用。
 - fork 发起的 PR 在 CI 里读不到仓库 Secrets，`pr-check` 会保留 AGP 原始产物、只打一条告警，不会失败；但这样产出的 debug 包签名与官方不同，覆盖安装会冲突，需要先卸载。
 - PR 从哪个账号提交，版本号里的提交数、公告里的署名就归谁；提交前确认 git 作者信息正确。
 - CI 构建用的 JDK / NDK / Gradle 版本以工作流文件为准，本地请对齐，避免「本地能编、CI 编不过」。
-- **合并后进入贡献者墙**：App 内打开「设置 → 关于 → 贡献者墙」可以看到贡献者姓名、GitHub ID、头像、提交数和参与领域。数据由 `sync-contributors.yml` 根据 `main` 提交历史生成（每天北京时间 0:00 / 12:00，也可手动触发）。请确保 `git config user.name` / `user.email` 正确，且提交邮箱已绑定到你的 GitHub 账号，否则可能识别不到 GitHub ID 或头像；设计、翻译、反馈等非代码贡献可由维护者通过 `extra_contributors` 补录。
+- **合并后进入贡献者墙**：App 内打开「设置 → 关于 → 贡献者墙」可以看到贡献者提交用户名、GitHub ID、头像、提交数和参与领域。数据由 `sync-contributors.yml` 根据 `main` 提交历史生成（每天北京时间 0:00 / 12:00，也可手动触发）。贡献者按提交时的 Git 作者名（`git config user.name`）归属，同一用户名使用多个邮箱会自动合并；提交邮箱绑定到 GitHub 账号后才能识别 GitHub ID 和头像；设计、翻译、反馈等非代码贡献可由维护者通过 `extra_contributors` 补录。
 
 ---
 
