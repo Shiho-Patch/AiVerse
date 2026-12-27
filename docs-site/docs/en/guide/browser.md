@@ -208,10 +208,34 @@ Actions on the management page:
 -   **Select**: tap a service row to make it the service in use; the selected row is highlighted.
 -   **Reorder**: long-press a service row and drag to adjust the order.
 -   **Delete**: swipe left on a service row to delete it (at least one must be kept).
--   **Configure**: tap a service row to enter its details, where you can set the API Key, custom address, search depth, number of results, etc., and use "Test" to verify connectivity.
+-   **Configure**: tap a service row to enter its detail page. The fields shown depend on the service type, and changes are saved immediately with no separate Save button; services that use an API Key also show a "Get API key" link that opens the service's console.
+-   **Test**: the detail page has a test card at the bottom. Enter a query and tap "Run" to call the current service directly; on success it shows the answer (when the service returns one) and the result list (title, link, first 200 characters of the body), and on failure it shows the specific error message.
 -   **Number of results**: the number of results returned per search (1-20).
 
-Each service has different configuration items, and a service without its key filled in can't be used. For the difference from `webfetch` (fetching web pages) and `browser` (rendering web pages), see below.
+Configuration items for each service:
+
+| Service | Configuration items |
+| --- | --- |
+| Bing (default) | None |
+| Zhipu | API Key |
+| Doubao | API Key, mode (`global` / `custom`) |
+| Tavily | API Key, search depth, include answer |
+| Exa | API Key |
+| SearXNG | URL, search engines, language, username, password |
+| LinkUp | API Key, search depth |
+| Brave | API Key |
+| Metaso | API Key |
+| Ollama | API Key |
+| Perplexity | API Key, max tokens, max tokens per page |
+| Firecrawl | API Key |
+| Jina | API Key, search URL, scrape URL |
+| Bocha | API Key, summary |
+| Grok | API Key, model, custom URL, system prompt |
+| Tinyfish | API Key |
+| Serper | API Key |
+| DeepSeek | API Key |
+
+A service without its key filled in can't be used. For the difference from `webfetch` (fetching web pages) and `browser` (rendering web pages), see below.
 
 ## Difference from websearch / webfetch
 

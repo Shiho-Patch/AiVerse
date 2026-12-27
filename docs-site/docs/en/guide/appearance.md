@@ -1,10 +1,12 @@
 ---
-description: "AiVerse Docs — Appearance and Language: On the \"Settings\" page, tap \"Appearance\" to enter the appearance settings page, which is grouped into General (the…"
+description: "AiVerse Docs — Appearance and Language: On the \"Settings\" page, tap \"Appearance\" to configure theme packs, theme, bubbles, background, fonts and UI options, code display, file tree display, input bar, and theme pack export/import. Changes take effect immediately."
 ---
 
 # Appearance and Language
 
-On the "Settings" page, tap "Appearance" to enter the appearance settings page. At the top is the per-slot selector for plugin theme packs, followed by General (theme, chat bubbles, background image), Font (chat / input box font size, code font size, UI scale), Interface density, Corner radius, Code display, input box quick bar, new conversation entries, theme pack export/import, and so on. Changes take effect immediately and are remembered; tapping "Language" pops up the language selection window.
+On the "Settings" page, tap "Appearance" to enter the appearance settings page. At the top is the per-slot selector for plugin theme packs, followed by General (theme, chat bubbles, background image), Fonts and UI (chat / input / code font size, UI scale, interface density, corner radius, UI font), Code display, Files, input box quick bar, theme pack export/import, and Restore Defaults. Changes take effect immediately and are remembered. The Language entry is a separate row on the Settings home page, not inside Appearance.
+
+**New conversation entries** are not inside Appearance either: they live on the Settings home page under General Settings — see [New Conversation Entries](#new-conversation-entries).
 
 ## Plugin Theme Packs
 
@@ -18,7 +20,7 @@ After installing and enabling a pure-resource theme pack plugin with `themes` in
   - **Editor colors**: choose **Built-in (editor settings)** or an editor palette from a theme pack; when a theme pack only provides a light or dark side, the other side falls back to the built-in preset.
   - **Background**: choose **No background**, the saved **Custom background**, or a theme pack background. A theme pack background uses the opacity declared in the pack and is displayed with fill-and-crop.
 - **Current appearance preview**: below the group, the live preview shows the active App palette, common home icons, terminal palette, editor palette (when the editor colors come from a theme pack), and a thumbnail when a background is visible, making mixed setups easy to check.
-- **Restore defaults**: tapping **Restore Defaults** at the bottom of the Appearance page clears all theme pack slot selections, restores the default color scheme, built-in icons, Follow app terminal colors, built-in editor colors and no background, and turns off Dynamic color. Your light/dark mode, installed theme packs and saved personal background image are kept; pick the personal background again in the **Background** slot if needed.
+- **Restore defaults**: tapping **Restore Defaults** at the bottom of the Appearance page clears all theme pack slot selections, restores the default HyperOS color scheme, built-in icons, Follow app terminal colors, built-in editor colors and no background, turns off Dynamic color, and hides the personal background currently in use. It also resets the typography and display settings on the Appearance page: chat / input / code block font sizes, UI scale, UI density, UI font, code display (wrap / auto-fold / line numbers), both bubble opacities, chat panel opacity, and file tree display (file name display / hidden files / indent density / muted coloring). Your light/dark mode, bubble styles, corner radius, input quick bar, new chat entries, installed theme packs and saved personal background image are kept; pick the personal background again in the **Background** slot if needed.
 - **Plugin lifecycle**: disabling or uninstalling a theme pack only removes selections that came from that pack and leaves other sources untouched. When a theme pack is updated, appearance parts it still provides stay selected at the new version, and parts it no longer provides are removed automatically.
 
 ## Appearance Theme
@@ -62,6 +64,19 @@ Settings page icons pick their color by icon name by default (each icon type has
 
 **Chat panel opacity**: the input box, floating panels, and bubble materials share this coefficient, adjustable from 10% to 100%, defaulting to 100%. At 100% it looks identical to before; lowering it makes them fade proportionally to reveal the background image while keeping text and outlines clear. The top bar and scroll fade protection don't use this coefficient — the top bar no longer paints a surface, and the top/bottom content fade protection always runs at full strength regardless of this slider. Permission confirmation, plan approval, follow-up, and goal panels keep a 35% readability floor. This setting is independent of bubble transparency and is exported / imported with backups.
 
+## Fonts
+
+The **Fonts** group on the Appearance page provides four controls, with live preview while dragging and saving on release:
+
+-   **Chat font size**: 16sp by default, adjustable from 12 to 22sp.
+-   **Input box font size**: 16sp by default, adjustable from 12 to 22sp.
+-   **Code block font size**: 13sp by default, adjustable from 10 to 22sp, independent of chat bubble text.
+-   **UI scale**: scales interface text as a whole, 100% by default, adjustable from 85% to 130%; it only scales font size, not spacing or component sizes.
+
+### UI Font
+
+Tap **UI font** to open the font picker. It uses **System default** by default; tap **Import font** at the bottom to pick a local `ttf` / `otf` / `ttc` file (up to 20 MB each). An imported font is copied into the app's private directory and applied to the whole app interface right away. Tap any row to switch; the delete button on the right removes an imported font. Deleting the active font, or losing a font file, falls back to the system default automatically. Unsupported formats, oversized files, or corrupt files show an import-failed toast.
+
 ## Input Box Quick Bar
 
 "Appearance → Input box quick bar" controls showing and hiding each button on the quick bar above the input box (**Mode switch is always kept** and isn't in this list). The button order matches the settings page:
@@ -85,7 +100,7 @@ A single tap on the "Optimize input" button hands the content already written in
 
 ## Interface Density
 
-"Appearance → Interface density" switches between three levels (**since 1.0.3**), controlling the scaling of overall spacing, corner radius, and component heights (it doesn't affect font size, which has its own independent slider):
+The **Interface density** row in the Fonts group on the Appearance page switches between three levels (**since 1.0.3**), controlling the scaling of overall spacing, corner radius, and component heights (it doesn't affect font size, which has its own independent slider):
 
 -   **Compact**: scale 0.85, more content per screen.
 -   **Standard** (default): scale 1.0, exactly matching the look of the old version.
@@ -95,32 +110,40 @@ The density level applies to core areas like the input box, bottom tabs, list ro
 
 ## Corner Radius
 
-"Appearance → Corner radius" (**since 1.0.3**) adjusts the size of five types of corner radius separately, with live preview while dragging and saving on release, plus a one-tap restore to defaults:
+The **Corner radius** row in the Fonts group on the Appearance page offers three styles (**since 1.0.3**) that apply to five component types at once: cards, buttons, input fields, bubbles, and images.
 
--   **Card corner radius**: default 12dp
--   **Button corner radius**: default 10dp
--   **Input box corner radius**: default 12dp
--   **Bubble corner radius**: default 10dp
--   **Image corner radius**: default 12dp
+| Level | Card | Button | Input | Bubble | Image |
+| --- | --- | --- | --- | --- | --- |
+| Compact | 6dp | 4dp | 6dp | 6dp | 6dp |
+| Standard (default) | 12dp | 10dp | 12dp | 10dp | 12dp |
+| Comfortable | 18dp | 14dp | 18dp | 16dp | 18dp |
 
-Corner radius is exported / imported together with the theme pack.
+Fine-grained per-component radii can be overridden at runtime by appearance plugins. Corner radius is **not** included in Theme Pack Export, but it is included in full backups.
 
 ## Code Display
 
-"Appearance → Code display" (**since 1.0.3**) controls how code blocks appear in chat:
+The **Code display** group on the Appearance page (**since 1.0.3**) controls how code blocks appear in chat (code block font size is adjusted separately in the Fonts group):
 
--   **Code block font size**: a font size slider that independently controls the code block font size (independent of the chat bubble font size).
 -   **Word wrap**: when enabled, long lines don't scroll horizontally and wrap automatically.
 -   **Auto-collapse code blocks**: when enabled, code blocks longer than 12 lines show only the first 12 lines; tap "Expand" at the end to show everything.
 -   **Show line numbers**: when enabled, line numbers appear on the left of code blocks.
 
 The code font size and the three toggles are all exported / imported with the theme pack.
 
+## Files
+
+The **Files** group on the Appearance page controls the sidebar file tree; changes take effect immediately:
+
+-   **File name display**: **single-line horizontal scroll** (default — no wrapping or truncation, the whole tree shares one horizontal scroll) / **up to two lines** (long names wrap onto a second line) / **single-line ellipsis** (long names end with `…`).
+-   **Show hidden files** (on by default): show `.gitignore`, dotfiles, and other hidden entries.
+-   **Indent density**: **Compact** (10dp per level) or **Standard** (16dp per level, default).
+-   **Muted coloring** (on by default): dim `.gitignore`, hidden files, and ignored entries with color; turn it off to use the normal text color.
+
 ## New Conversation Entries
 
 When you start a new blank conversation, a row of clickable **quick entry cards** appears below the welcome message (**since 1.0.3**), for example to open the terminal, view Git changes, or fill a frequently used prompt into the input box in one tap. Four entries are preset by default: Open terminal, View Git changes, Write code for me, and Troubleshoot errors. Each card has the same height and wraps its icon in a rounded tray with a faint brand-colored backing (**since 1.0.5**), with the title and the subtitle each on one line.
 
-In "Appearance → New conversation entries" you can add, remove, reorder, enable/disable, and customize icons, **up to 6**:
+In **Settings → New conversation entries** (under General Settings on the Settings home page) you can add, remove, reorder, enable/disable, and customize icons, **up to 6**:
 
 -   Five actions are supported: open terminal, view Git changes, fill a prompt into the input box, open browser, and open conversation history.
 -   Icons support vector icons, text, or images.
@@ -147,7 +170,7 @@ Background files live in the app's private directory and are **not exported with
 -   **Export theme pack**: bundles the current appearance settings as JSON to share or back up.
 -   **Import theme pack**: reads JSON from a file and applies it in one tap; if applying fails it shows "The theme pack may be invalid".
 
-It covers light/dark mode, color scheme, Material You color extraction, colored icons, both sides' bubble styles, the four-level font size, interface density, code display, and both sides' bubble transparency; it **does not include the custom background image** (the background image goes through backup separately).
+It covers light/dark mode, color scheme, Material You color extraction, colored icons, both sides' bubble styles, chat / input / code font sizes, UI scale, the UI font path, interface density, code display (wrap / collapse / line numbers), and both sides' bubble transparency. It **does not include** the custom background image, corner radius, chat panel opacity, file tree display, input box quick bar, or new conversation entries (those go through full backups). The theme pack only stores the current UI font path and does not bundle the font file; on another device, if that font is missing, the UI falls back to system default until you import and select the font again.
 
 ## Transition Motion
 
