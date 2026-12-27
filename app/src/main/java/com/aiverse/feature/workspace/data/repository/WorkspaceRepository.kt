@@ -9,8 +9,10 @@ import android.content.Context
 import android.net.Uri
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.PreferencesSerializer
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import okio.Buffer
 import com.aiverse.core.datastore.preferencesCorruptionHandler
 import com.aiverse.R
 import com.aiverse.core.util.FileLogger
@@ -737,6 +739,51 @@ class WorkspaceRepository @Inject constructor(
                 FileLogger.w(TAG, "外部工作区记录解析失败，已忽略", it)
                 emptyList()
             }
+    }
+
+    /**
+     * 备份里的工作区偏好（`workspace_prefs` DataStore 原始字节）直接写回当前 DataStore 并刷新仓库。
+     *
+     * 不能只覆盖磁盘文件：运行中的 DataStore 仍持有旧内存值，后续任何 edit 都会把还原内容冲掉，
+     * 且导入流程紧接着恢复会话时需要立即拿到备份里的外部工作区记录，否则外部路径匹配不到，
+     * 会被按目录名新建内部工作区并改写会话路径。
+     */
+    suspend fun restoreWorkspacePrefsFromBackup(bytes: ByteArray): Boolean = withContext(Dispatchers.IO) {
+        val restored = runCatching {
+            PreferencesSerializer.readFrom(Buffer().write(bytes))
+        }.onFailure { FileLogger.w(TAG, "工作区偏好备份解析失败，回退为落盘恢复", it) }.getOrNull()
+            ?: return@withContext false
+        context.workspaceDataStore.updateData { restored }
+        refreshWorkspaces()
+        FileLogger.i(TAG, "已恢复工作区偏好，外部工作区 ${readExternalWorkspaces().size} 个")
+        true
+    }
+
+    /**
+     * 旧备份或未勾选应用设置的备份不带工作区偏好。若会话引用的本地路径在设备上仍是可用目录，
+     * 按外部本地工作区恢复并登记，避免误转成内部工作区后侧边栏文件树指向空目录。
+     */
+    suspend fun restoreExternalWorkspaceFromBackup(rawPath: String): Workspace? = withContext(Dispatchers.IO) {
+        if (!isLocal()) return@withContext null
+        val path = rawPath.trimEnd('/')
+        if (!path.startsWith("/") || path.isEmpty()) return@withContext null
+        val dir = File(path)
+        if (!dir.isDirectory) return@withContext null
+        val rootPath = projectsRoot.canonicalFile.path.trimEnd('/')
+        val canonical = runCatching { dir.canonicalFile.path }.getOrNull() ?: return@withContext null
+        if (canonical == rootPath || canonical.startsWith("$rootPath/")) return@withContext null
+        _workspaces.value.firstOrNull { it.path.trimEnd('/') == path }?.let { return@withContext it }
+        val records = readExternalWorkspaces()
+        records.firstOrNull { it.path.trimEnd('/') == path }?.let { record ->
+            refreshWorkspaces()
+            return@withContext _workspaces.value.firstOrNull { it.path.trimEnd('/') == path }
+        }
+        val occupied = _workspaces.value.map { it.name }.toSet() + records.map { it.name }.toSet()
+        val name = uniqueName(sanitize(dir.name).ifBlank { DEFAULT_WORKSPACE }, occupied)
+        writeExternalWorkspaces(records + ExternalWorkspaceRecord(name, path, ""))
+        refreshWorkspaces()
+        FileLogger.i(TAG, "从备份恢复外部工作区: $name ($path)")
+        _workspaces.value.firstOrNull { it.path.trimEnd('/') == path }
     }
 
     private suspend fun writeExternalWorkspaces(list: List<ExternalWorkspaceRecord>) {

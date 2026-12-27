@@ -508,7 +508,7 @@ import javax.inject.Singleton
     }
 
     /** 单个设置文���落回本机；导入完成需提示用户重启，DataStore 实例才会重新读盘。 */
-    internal fun BackupManagerImpl.restoreSettingsEntry(tar: TarArchiveInputStream, name: String): Boolean {
+    internal suspend fun BackupManagerImpl.restoreSettingsEntry(tar: TarArchiveInputStream, name: String): Boolean {
         val base: File
         val rel: String
         when {
@@ -537,8 +537,15 @@ import javax.inject.Singleton
             FileLogger.w(BackupManagerImpl.TAG, "跳过越界的设置条目：$name")
             return false
         }
+        val bytes = tar.readBytes()
+        if (name == "${BackupManagerImpl.SETTINGS_DATASTORE_PREFIX}workspace_prefs.preferences_pb" &&
+            workspaceRepository.restoreWorkspacePrefsFromBackup(bytes)
+        ) {
+            FileLogger.i(BackupManagerImpl.TAG, "已直接恢复工作区偏好：$name")
+            return true
+        }
         target.parentFile?.mkdirs()
-        target.writeBytes(tar.readBytes())
+        target.writeBytes(bytes)
         return true
     }
 
