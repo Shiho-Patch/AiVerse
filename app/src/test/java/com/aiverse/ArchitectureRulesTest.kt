@@ -7,7 +7,7 @@ import java.io.File
 
 /**
  * 架构守护：纯 JVM 源码文本扫描 `app/src/main/java/com/aiverse` 下全部 .kt，逐行匹配子串，
- * 统计跨层 / 跨 feature 引用并按棘轮基线只拦新增。注释行（`//`、`/*`、`*` 开头）不计入任何规则。
+ * 统计跨层 / 跨 feature 引用并按棘轮基线只拦新增。注释行（以 `//`、`*` 或块注释起始符开头）不计入任何规则。
  *
  * - R1 core 不得引用任何 feature（零容忍）
  * - R2 presentation 不得触碰 data 实现细节（`data.local` / `data.remote`）或其他 feature 的任何 data

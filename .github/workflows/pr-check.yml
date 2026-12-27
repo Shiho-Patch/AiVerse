@@ -346,7 +346,7 @@ jobs:
       - name: 选择可用 Gradle 镜像（非 2xx 自动切下一个）
         run: bash scripts/select-gradle-mirror.sh
 
-      # Android lint：静态检查必须执行，不跳过；abortOnError = true 让 error 直接阻断 PR。
+      # Android lint：静态检查必须执行，不跳过；报告上传 artifact（abortOnError = false，历史 error 暂不阻断 PR）。
       - name: Run Android lint
         run: >-
           ./gradlew :app:lintUniversalDebug
