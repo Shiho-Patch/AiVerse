@@ -51,13 +51,10 @@ __pycache__/
 # 内置兜底快照另存于 app/src/main/assets/container-images.json
 /data/container-images.json
 
-
-# 本地无关文件：不上传（保留在本地，不删除）
-/chouchiu-kazumi.zip
-/scripts/release-tag.sh
-/video_20261109.mp4
-/app/src/main/res/xml/phone_accessibility_service.xml
+# 本地临时目录
 /tmp/
+
+# 脚本统一用 .cjs（仅测试脚本允许提交）
 *.cjs
 !plugins/sdk/test/**/*.cjs
 !plugins/samples/**/test/**/*.cjs
