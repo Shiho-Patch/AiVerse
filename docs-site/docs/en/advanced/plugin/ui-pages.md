@@ -77,7 +77,7 @@ Page entries use packaged `.html` / `.htm`, and assets load through the host vir
 
 ## Page routing
 
-The host also serves `/__aicode/vue-router.global.prod.js`, the official global prod build of Vue Router 4.x. Pages that need routing include it after Vue:
+New pages use the bundled `vue-router` (see [Vue entry](/en/advanced/plugin/source-build#vue-entry)); legacy pages that still use the host Vue runtime also get `/__aicode/vue-router.global.prod.js`, the official global prod build of Vue Router 4.x, included after Vue:
 
 ```html
 <script src="/__aicode/vue.global.prod.js"></script>

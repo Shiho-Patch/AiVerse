@@ -17,11 +17,11 @@ Page CSP: scripts only from the package or inline; styles, images and fonts may 
 ### Including and calling
 
 ```html
+<link rel="stylesheet" href="/__aicode/theme.css">
 <script src="/__aicode/aicode.js"></script>
-<script src="/__aicode/vue.global.prod.js"></script>
-<script src="/__aicode/aicode-ui-vue.js"></script>
-<link rel="stylesheet" href="/__aicode/ui.css">
 ```
+
+Vue, vue-router and the component library are bundled with the plugin page output; see [page build](/en/advanced/plugin/source-build#html-shell) for the page entry.
 
 The host exposes `window.aicode`. Bridge calls return a Promise (except subscription APIs that return an unsubscribe/subscription function such as `events.on`, `ui.onBack`, and `fs.watch`, and the synchronous `applyTheme`); the page SDK has no generic `call(method, params)` entry, so only the provided wrappers can be called. Rejections carry an Error with a `code` identical to the process-side codes.
 
@@ -38,16 +38,17 @@ window.aicode.events.on((event) => console.log(event.name, event.payload));
 | Asset | Purpose |
 | --- | --- |
 | `aicode.js` | page bridge script |
-| `vue.global.prod.js` | global Vue build |
-| `aicode-ui-vue.js` | host UI component library (load Vue first) |
-| `ui.css` | host UI styles |
 | `theme.css` | Virtual path `/__aicode/theme.css`: CSS variables generated live from the current theme (see the next section) |
+| `vue.global.prod.js` | global Vue build (kept for legacy pages only) |
+| `vue-router.global.prod.js` | global Vue Router build (kept for legacy pages only) |
+| `aicode-ui-vue.js` | host UI component library (kept for legacy pages only; load Vue first) |
+| `ui.css` | host UI styles (kept for legacy pages only) |
 | `eruda.min.js` | in-page debug console |
 | `markdown/` | Markdown rendering assets |
 
 ### Page Styling and Theme Variables
 
-After loading `ui.css`, the class set below gives pages the same look as the app's settings screens (sizes match the Compose components, so you do not have to invent indentation or box sizes):
+After importing `@jieapi/plugin-sdk/ui.css`, the class set below gives pages the same look as the app's settings screens (sizes match the Compose components, so you do not have to invent indentation or box sizes):
 
 | Layer | Class | Styles provided by the host |
 | --- | --- | --- |

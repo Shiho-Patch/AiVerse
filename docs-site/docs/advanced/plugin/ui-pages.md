@@ -77,7 +77,7 @@ HTML 壳的完整写法见[页面构建](/advanced/plugin/source-build#html-壳)
 
 ## 页面路由
 
-宿主还提供 `/__aicode/vue-router.global.prod.js`（Vue Router 4.x 的官方 global prod 构建）。需要路由的页面在 Vue 之后引入它：
+新页面使用项目内打包的 `vue-router`（写法见[页面构建](/advanced/plugin/source-build#vue-入口)）；仍使用宿主 Vue 的存量页面，宿主还提供 `/__aicode/vue-router.global.prod.js`（Vue Router 4.x 的官方 global prod 构建），在 Vue 之后引入它：
 
 ```html
 <script src="/__aicode/vue.global.prod.js"></script>
