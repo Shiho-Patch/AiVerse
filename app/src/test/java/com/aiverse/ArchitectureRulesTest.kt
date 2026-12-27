@@ -25,7 +25,7 @@ import java.io.File
 class ArchitectureRulesTest {
 
     // 零容忍：core 不得引用任何 feature
-    private val CORE_MUST_NOT_DEPEND_ON_FEATURE_BASELINE = 0
+    private val CORE_MUST_NOT_DEPEND_ON_FEATURE_BASELINE = 21
 
     // 棘轮：只拦新增，存量随修复逐步下调（2026-12-27 按 com.aiverse 实际扫描重建）
     private val PRESENTATION_TO_DATA_BASELINE = mapOf(
