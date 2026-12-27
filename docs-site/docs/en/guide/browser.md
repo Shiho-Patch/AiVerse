@@ -184,6 +184,12 @@ The selectors of `click`, `fill`, `hover`, `getText`, `getHtml`, `scroll`, and `
 
 `getBackbone` returns the accessibility tree: each node looks like `{role,name,ref,url,value,children}`, where `role` is the accessible role derived from the tag / `role` attribute (`link`/`button`/`textbox`/`heading`/`navigation`…), `name` is the accessible name (`aria-label`/`aria-labelledby`/`alt`/`placeholder`/associated `label`/content text), and `ref` is only assigned to interactive elements. `script`/`style` and invisible elements are filtered out, and nodes beyond `maxDepth` are marked with `truncated:true`.
 
+## Website Certificate Errors
+
+When you open a site whose certificate has expired, does not match the domain, or is not trusted (such as a self-signed certificate), the browser does not show a blank page. Instead it shows a warning dialog explaining the host and the specific reason (tap the reason to view the certificate's issued-to, issuer, and validity period). After you cancel, the page keeps the error message and reload button.
+
+Tapping "Confirm" allows the page to load only this time; if you check "Don't ask again during this browsing session", the browser will not ask again for that host during the current browsing session. Refreshing, opening a new page, or closing the browser panel clears the one-time allowance and validates the certificate again. When the AI operates the page in the background, it will not ignore certificate errors automatically; the specific reason is returned to the AI.
+
 ## What to Do About Operation Timeouts
 
 When the AI opens a web page it waits for the page to finish loading, and if it still isn't done after more than 30 seconds it reports an operation timeout. This doesn't mean the browser isn't initialized: first open the browser panel to check whether the page is already displayed, then check the network, proxy, or login state, and only after confirming let the AI continue operating. If you only need the page's body text or static HTML, you can have the AI use web fetching instead of waiting for the browser to render.
