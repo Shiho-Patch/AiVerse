@@ -103,9 +103,14 @@ The "Options" in the edit page lets you switch to a vendor's newer protocol:
 
 Keep them off by default. Enable only when you've confirmed the official direct service or relay you're using supports the corresponding new protocol.
 
+When the upstream format is OpenAI and the "Responses API" is enabled, an extra **Responses WebSocket** switch appears: it reuses one WebSocket connection for long tasks and resumes response state, reducing repeated context transfer. It is off by default.
+
 ## Other Options
 
 - **Maximum concurrent requests** (**since 1.0.6**): the cap on AI requests running at the same time for this vendor; the default `0` means no limit. With a positive number, excess requests wait in FIFO order and go out as slots free up. Chat, fetching and testing models, image generation and plugin-initiated requests all count toward the cap. While queued, the chat page shows "Queued; approximately N request(s) ahead"; time-to-first-token starts when a slot is actually acquired, not while waiting in the queue.
+- **Full URL**: when enabled, Base URL is used as the complete request address without appending the default path.
+- **OpenAI-compatible cache key**: shown only when the upstream format is OpenAI. When enabled, requests carry `prompt_cache_key` (the current session id) so the server can reuse prefix cache; off by default.
+- **Anthropic cache breakpoints**: shown only when the upstream format is Anthropic. When enabled, explicit cache breakpoints are placed on system, tool and message prefixes to reduce repeated input cost; on by default.
 
 ::: v-pre
 - **Custom request headers**: append custom headers to all requests of this vendor, fully overriding same-named defaults (e.g. setting `User-Agent` replaces the default UA). Values support `{{SESSION_ID}}` (current session id) and `{{API_KEY}}` (the key actually used this time) placeholders, substituted before sending. Only needed when a relay gateway validates specific headers.
@@ -115,7 +120,7 @@ Keep them off by default. Enable only when you've confirmed the official direct 
 
 ### Balance display
 
-The vendor edit page has a "Balance display" section (enabled by default for DeepSeek) where you configure a custom balance endpoint, so the "Balance" button in the input box quick bar can show this vendor's balance. Fields:
+The edit page of a saved vendor has a "Balance display" section (enabled by default for DeepSeek; it does not appear while creating a new vendor — save it and reopen the edit page to configure it), where you configure a custom balance endpoint, so the "Balance" button in the input box quick bar can show this vendor's balance. Fields:
 
 - **URL**: the balance endpoint, supporting `{{baseUrl}}` (vendor base URL) and `{{apiKey}}` (key actually used) placeholders.
 - **Request headers**: defaults to `Authorization: Bearer {{apiKey}}`; add or remove headers as needed.

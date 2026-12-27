@@ -20,7 +20,7 @@ Plugins come from third-party developers; make sure you trust the source before 
 | Skills and sub-agents | Added automatically to the AI's skill / sub-agent lists |
 | UI entries | End of Settings groups, bottom of the sidebar, chat top-bar menu, empty-state suggestions, session long-press menu, file-tree long-press menu, editor selection menu |
 | Project tool pages | Project tools drawer on the right |
-| MCP servers | "Settings → MCP servers", following the plugin's on/off state |
+| MCP servers | Merged into MCP connections as the plugin is enabled/disabled; listed in the plugin detail "capabilities", but not shown or editable in the "Settings → MCP servers" list |
 | AI providers | Entries tagged "plugin" under "Settings → AI providers" |
 | Chat modes | The "Plugin modes" group in the mode menu; pair it with the "Mode Manager" plugin to create modes visually on its config page |
 | External session sources | A new source group in the sidebar |
@@ -138,9 +138,9 @@ The header shows the plugin name, author and a "Developer" tag on the left, and 
 | Mirror URL | Speeds up GitHub plugin index, repository queries, and package downloads; empty means direct; when set, tries the mirror first and falls back to direct on failure; must start with `http://` or `https://` or it is ignored |
 | Plugin update reminders | On by default: silently checks installed plugins for newer versions at startup and shows pending updates; turning it off clears the pending list immediately and stops checking |
 | Plugin dependency package manager | `npm` by default, switchable to `pnpm`; takes effect the next time dependencies are prepared; pnpm dependencies are hard-linked from the container's global store |
-| Developer sideloading | See option 3 |
+| Developer sideloading | See option 4 |
 
-### Option 3: the developing directory (edit and retry)
+### Option 4: the developing directory (edit and retry)
 
 For writing plugins or editing their source directly:
 

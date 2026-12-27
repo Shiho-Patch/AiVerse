@@ -8,7 +8,7 @@ description: "AiVerse Docs — About and Updates: The card at the top shows the 
 
 ## Version and Checking for Updates
 
-The card at the top shows the app icon, app name, and a one-line description; the "Version" row below it shows the current version number.
+The card at the top shows the app icon, app name, and a one-line description; the "Version" row below it shows the current version number. Official and Debug builds support update checks; the Beta build does not show Update settings and tapping the version row does not check for updates either.
 
 **Tap the version row to check for updates manually**: depending on the mirror source and update channel in Update settings, it queries the two sources in order, waiting up to 15 seconds for each — with "Prefer mirror source" selected (default) it queries our update feed first, and with "Prefer direct GitHub" selected it queries the GitHub release list first; if the first source times out, fails, or cannot be parsed, it immediately switches to the other one, and only reports an error when both fail. The stable channel reads `https://dl.aivapp.cn/stable.json` (latest stable release only), and the latest/preview channel reads `https://dl.aivapp.cn/rc.json` (latest release only: the latest stable release when stable is newest, otherwise the latest RC release); when switching to GitHub, the list is filtered by the update channel you selected. A valid feed array is trusted even if it contains only one entry, so the app stops there without trying the other source. When a new version is found, a dialog pops up saying "New version found" and lists **the complete changelog from your current version to the latest version**; tapping "Download and install" downloads the package matching your device's architecture inside the app (trying the JSON `mirror_download_url` mirror first, then the app's built-in GitCode mirror, then the official GitHub link, switching only on failure or timeout), and once verified it directly launches the system installer — the first time you need to allow the app to "install unknown apps"; after granting, return to the app and tap "Install" once more. The package is already downloaded and won't be downloaded again.
 
@@ -31,11 +31,11 @@ After turning it off, it no longer checks automatically, but tapping the version
 "Stable" by default:
 
 -   **Stable**: only checks official releases and filters out RC previews.
--   **Latest**: includes RC previews.
+-   **Preview**: checks both official releases and preview (RC) updates.
 
-Switch to Latest if you want to try new features early; stay on Stable if you prefer stability.
+Switch to Preview if you want to try new features early; stay on Stable if you prefer stability.
 
-Whichever channel you choose, what gets downloaded is the package for the version shown in the dialog itself: if the Latest channel detects an RC preview, you get that RC's package, not an older stable one; when you tap "Download in browser" it also jumps straight to the corresponding Release page by that version's tag.
+Whichever channel you choose, what gets downloaded is the package for the version shown in the dialog itself: if the Preview channel detects an RC preview, you get that RC's package, not an older stable one; when you tap "Download in browser" it also jumps straight to the corresponding Release page by that version's tag.
 
 ## Mirror Source
 

@@ -17,6 +17,12 @@ MCP configuration has two levels, global and project:
 
 What actually takes effect is the merge of the two, with **project-level taking priority** — for servers with the same name, the project configuration overrides the global one.
 
+## MCP Servers Provided by Plugins
+
+Once a plugin that declares MCP configuration is enabled, its servers automatically join the active connection list with no manual setup, following the plugin's on/off state: connected when enabled, disconnected and removed when disabled or uninstalled, and reconnected with the new configuration on plugin updates. Plugin server names carry a `plugin__` prefix so they never overwrite global or project entries you added by hand; if a plugin's original server name collides with a manual configuration, the manual configuration wins.
+
+These servers **do not** appear in the server list on this page and cannot be edited or deleted here; view them under "capabilities" in "Settings → Plugins → plugin details". Plugin-provided MCP servers are also subject to global settings such as "MCP request timeout" and "MCP lazy tool loading".
+
 ## Server List
 
 Each row shows the server name, source (global / project), type (built-in / HTTP), and connection status. When connected it also shows the number of tools; when a local stdio server is not connected it shows the startup command; when a server requires OAuth authorization and you are not signed in yet, it shows "Sign-in required".

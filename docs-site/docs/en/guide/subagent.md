@@ -211,7 +211,9 @@ If the `inject` field is omitted, it defaults to `[base, skills, memory, project
 
 ## Managing in Settings
 
-Go to "Settings → Subagents" to browse all recognized subagents grouped by "Current project / Global".
+Go to "Settings → Subagents" to browse all recognized subagents in collapsible groups "Current project / Global / From Plugins"; the "From Plugins" group appears only when an installed plugin contributes subagents.
+
+Subagents in the "From Plugins" group are contributed by installed plugins and their names carry the plugin ID prefix; they do not live in the project or global definition directories. They cannot be swiped to delete or included in multi-select batch operations; opening their details shows a read-only notice at the top telling you which plugin provides them, and to disable or uninstall them go to plugin management.
 
 -   **Create**: tap the "＋" in the top-right. In the form you can enter a name and purpose description, choose the scope (current project / global), **select the model and thinking effort** from your configured providers, check the tool whitelist and blacklist, toggle the prompt snippets to inject, and finally write the agent prompt body;
 -   **Edit**: tap into a subagent's detail page, then tap the pencil icon in the top-right. Changing the name also renames its definition file;
@@ -223,7 +225,7 @@ Go to "Settings → Subagents" to browse all recognized subagents grouped by "Cu
 
 The "Multi-select" button in the top-right of the list (a box with a check) lets you handle multiple subagents at once:
 
-1.  Tap "Multi-select" to enter multi-select mode; a checkbox appears on the left of each row and tapping the row selects it; the "Current project / Global" groups share one selection set.
+1.  Tap "Multi-select" to enter multi-select mode; a checkbox appears on the left of each row and tapping the row selects it; the "Current project / Global" groups share one selection set, while "From Plugins" entries cannot be selected.
 2.  The top action bar provides "Enable / Disable / Delete" and "Select all / Deselect all"; the rightmost "×" or the system back key exits multi-select.
 3.  "Select all" includes the collapsed group.
 4.  Deletion pops up a confirmation dialog; after confirming, definition files are deleted one by one with "Deleting…" shown during the process, and the list refreshes and exits multi-select when done. In remote mode deletion goes over SSH, so when there are many items wait for the hint to disappear before leaving the page.
