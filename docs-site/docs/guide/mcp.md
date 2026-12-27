@@ -74,6 +74,29 @@ MCP 配置分全局和项目两级：
 
 stdio 服务器需要在容器里运行：本地模式下运行在当前容器上，远程 SSH 模式下运行在「默认容器」上。切换容器后所有 stdio 服务器会自动断开并用新容器重连，HTTP 服务器不受影响。
 
+### 粘贴 JSON 批量导入
+
+点右上角「+」后，顶部先选作用域（全局 / 当前项目），下方有两种添加方式：手动填写，或「粘贴 mcpServers JSON 批量导入」。后者接受标准配置：
+
+```json
+{
+  "mcpServers": {
+    "fetch": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-fetch"],
+      "env": { "API_KEY": "your-key" }
+    },
+    "remote": {
+      "url": "https://example.com/mcp",
+      "headers": { "Authorization": "Bearer xxx" }
+    }
+  }
+}
+```
+
+- 顶层必须包含 `mcpServers` 对象；每个条目按 `command`（本地 stdio）或 `url`（远程 HTTP）识别，支持 `args`、`env`、`headers`、`type`、`enabled`、`disabledTools` 与 `auth` 等字段。
+- 导入到所选作用域；**同名服务器会覆盖**该作用域里的旧配置，其他已有服务器保留。
+- 缺少 `command` 或 `url` 的条目会被跳过；一个有效条目都没有时会报错且不修改现有配置。导入成功后会自动重连使新配置生效。
 ## 请求超时
 
 偏好设置「工具」里的 **MCP 请求超时** 默认 60 秒，范围 0-3600，0 表示不限制。HTTP 的 initialize、tools/list、tools/call 与通知，以及连接阶段都受它约束；超时后调用失败并释放底层连接，不会让任务一直停在执行中。stdio 首次启动可能要下载依赖，最少保留 120 秒；填 0 仍表示不限制。修改后已连接的服务器会自动重连。

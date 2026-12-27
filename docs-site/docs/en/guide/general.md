@@ -29,6 +29,12 @@ When the next request is expected to use this proportion of the model's availabl
 
 Switching workspaces follows the same preference.
 
+**Default mode for new sessions** (default BUILD)
+
+-   **Remember last choice**: reuse the BUILD, AUTO, or EXPERT mode you last switched to manually in chat; PLAN only applies to that one session. If you have never switched manually, or the last choice was PLAN, new sessions start in BUILD.
+-   **Fixed BUILD / PLAN / AUTO / EXPERT**: every new session starts in that mode, ignoring your last manual switch.
+-   This only affects sessions created afterward; existing sessions keep their current mode.
+
 **Max concurrent subagents** (default 6, integers no less than 1)
 
 Caps how many subagents can run at the same time; beyond the limit you need to wait for running tasks to finish or pause some manually. Raising it lets more subagents run in parallel but consumes more resources.
@@ -81,7 +87,17 @@ During a streaming reply, the longest allowed wait between two adjacent response
 
 The App periodically probes the HTTP/2 connection and disconnects when it finds the connection has stopped responding, handling it according to the retry settings; HTTP/1.1 connections do not support this probing. When the UI shows "retrying", it may be waiting for backoff, or it may already have sent the next request and be waiting for content.
 
-The number of exponential-backoff retries after a network request fails (not counting the first request; the wait starts at 0.5 seconds, doubles each time, and is capped at 10 seconds per attempt). Within the same request, even if the connection drops again after some content has already been output, the network retry count accumulates rather than restarting. Entering 0 means failures report an error directly without retrying. This is also affected by multi-Key automatic switching — failures classified as an invalid Key will first try switching to another Key and resending.
+The number of exponential-backoff retries after a network request fails (not counting the first request). The wait starts at **Retry base delay**, doubles on each attempt, and is capped by **Retry max delay**.
+
+**Retry base delay** (500 ms by default, accepts 1–60000)
+
+How long to wait before the first retry. Lower it to retry sooner, or raise it for a more conservative backoff.
+
+**Retry max delay** (10000 ms by default, accepts 1–60000)
+
+The upper bound for a single retry wait. If the base delay is set higher than the current max delay, the max delay is raised to match the base delay so the backoff still has room to grow.
+
+Within the same request, even if the connection drops again after some content has already been output, the network retry count accumulates rather than restarting. Entering 0 means failures report an error directly without retrying. This is also affected by multi-Key automatic switching — failures classified as an invalid Key will first try switching to another Key and resending.
 
 ## Tools
 

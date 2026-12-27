@@ -39,7 +39,7 @@ Open "**Settings → Plugins**":
 | --- | --- |
 | Top tabs | "Installed" and "Plugin store"; "Developing" appears once developer sideloading is on |
 | "＋" (top right) | Add plugin: import from local, or from a repository / link |
-| Gear (top right) | "Plugin settings": third-party sources, mirror URL, developer sideloading switch |
+| Gear (top right) | "Plugin settings": third-party sources, mirror URL, silent update check for installed plugins at startup, plugin dependency package manager (npm by default, pnpm optional), developer sideloading switch |
 | Search field | Shown once there are 3 or more installed plugins; filters by name; the store page has its own search |
 | Long-press in the installed list | Enters multi-select: batch uninstall, batch share, batch export |
 
@@ -64,6 +64,8 @@ The zip root must be the plugin contents (with `plugin.json`), not an outer fold
 | Replace install | A plugin with the same ID already exists; the new version overwrites it |
 | Source changed | A replacement install revokes the plugin's existing Shizuku and overlay grants and closes open overlays; grant them again |
 | Confirm plugin source | Only for store plugins from a **non-official index**: you must type the plugin's repository URL by hand, every time you install or update; a mismatch cannot continue |
+
+Store plugins from a **non-official index** also go through two confirmation steps before the install preview: first an information page, then a risk notice explaining that third-party code may access files, the network, and session data. On the risk page you must stay for at least **2 seconds** and tick "I have read and understood the risks" before continuing; only then do you type the repository URL. Official plugins skip both steps.
 
 ::: warning Package naming (required for the store)
 Zip files submitted to the store must be named:
@@ -98,7 +100,7 @@ Tap "**＋**" (top right) and choose "**Import from repository or link**":
 - Each entry shows the plugin's own icon on the left: an image URL from the index if present, otherwise the icon matching its built-in icon name, and a generic package icon when neither exists; if the image cannot be fetched, it falls back to the built-in icon.
 - "Incompatible" means the entry's minimum app version is higher than the current one; it cannot be installed.
 - The store index refreshes when you open the store, pull to refresh, or on the startup check; offline it shows the last cache, so freshly published plugins may take a moment.
-- Packages are hosted on GitHub and downloaded through a mirror; the index itself is fetched directly.
+- The plugin index, repository API / RAW queries, and plugin packages are all hosted on GitHub: direct by default, or through the mirror URL in Plugin settings when set. On any failure it falls back to direct; a 2xx mirror response whose content fails to parse also counts as a miss and falls back.
 - When an installed version is outdated, store entries and the detail page show a `v old → v new` version transition; a failed download keeps the current version.
 
 #### Store trending
@@ -123,7 +125,9 @@ The header shows the plugin name, author and a "Developer" tag on the left, and 
 | Item | Notes |
 | --- | --- |
 | Third-party plugin sources | Open it to add or remove third-party index URLs (multiple allowed); removal asks for confirmation; the official index is always kept first and cannot be removed |
-| Mirror URL | Speeds up GitHub package downloads; empty means direct; must start with `http://` or `https://` or it is ignored |
+| Mirror URL | Speeds up GitHub plugin index, repository queries, and package downloads; empty means direct; when set, tries the mirror first and falls back to direct on failure; must start with `http://` or `https://` or it is ignored |
+| Plugin update reminders | On by default: silently checks installed plugins for newer versions at startup and shows pending updates; turning it off clears the pending list immediately and stops checking |
+| Plugin dependency package manager | `npm` by default, switchable to `pnpm`; takes effect the next time dependencies are prepared; pnpm dependencies are hard-linked from the container's global store |
 | Developer sideloading | See option 3 |
 
 ### Option 3: the developing directory (edit and retry)

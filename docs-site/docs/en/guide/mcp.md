@@ -74,6 +74,30 @@ Some remote services require OAuth authorization (returning 401 on connect and s
 
 stdio servers need to run inside a container: in local mode they run on the current container, and in remote SSH mode they run on the "default container". After switching containers, all stdio servers disconnect automatically and reconnect with the new container; HTTP servers are unaffected.
 
+### Paste JSON to Batch Import
+
+After tapping + at the top right, first choose the **scope** (Global / Current project). The sheet then offers two ways to add servers: fill in the fields manually, or **Paste mcpServers JSON to batch import**. The latter accepts a standard config:
+
+```json
+{
+  "mcpServers": {
+    "fetch": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-fetch"],
+      "env": { "API_KEY": "your-key" }
+    },
+    "remote": {
+      "url": "https://example.com/mcp",
+      "headers": { "Authorization": "Bearer xxx" }
+    }
+  }
+}
+```
+
+-   The top level must contain an `mcpServers` object; each entry is recognized as local stdio by `command` or remote HTTP by `url`, and supports `args`, `env`, `headers`, `type`, `enabled`, `disabledTools`, `auth`, and related fields.
+-   Entries are imported into the selected scope; **an entry with the same name overwrites** the old one in that scope, while other existing servers are kept.
+-   Entries without `command` or `url` are skipped. If no valid entry remains, an error is shown and existing config is untouched. A successful import reconnects automatically so the new config takes effect.
+
 ## Request Timeout
 
 **MCP request timeout** under Settings → Preferences → Tools defaults to 60 seconds, accepts 0–3600, and 0 means unlimited. It bounds HTTP initialize, tools/list, tools/call, notifications, and the connection phase; on timeout the call fails and releases the underlying connection instead of leaving the round stuck in "running". stdio keeps at least 120 seconds because the first launch may download dependencies; 0 still means unlimited. Connected servers reconnect automatically after the setting changes.

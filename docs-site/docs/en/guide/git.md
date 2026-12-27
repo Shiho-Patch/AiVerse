@@ -192,10 +192,10 @@ The fourth tab on the Git page, "Issues", manages issues on the hosting platform
 -   **Create / Edit**: fill in a title and description.
 -   **Close**: requires choosing a close reason (`completed` / `not_planned`).
 -   **Reopen**: reopen a closed issue.
--   **Comment**: post a comment.
+-   **Comment**: post or delete your own comments.
 -   **Labels / Assignee / Milestone**: set or modify.
 -   **Lock**: lock the issue to prevent further comments.
--   **Multi-select batch**: long-press a list item to enter multi-select; a "N selected" action bar appears at the top, letting you **batch close**, **batch label** (separate multiple labels with English commas), and **batch assign** (enter user logins, comma-separated, **since 1.0.3**); write actions return a success/partial-failure message.
+-   **Multi-select batch**: long-press a list item to enter multi-select; a "N selected" action bar appears at the top. **Ask AI to solve** in the top bar joins the prompts of the selected issues with blank lines and puts them into the chat draft in one go; the rest of the actions live in the "⋯" menu on the right: **batch close**, **batch label** (separate multiple labels with English commas), **batch assign** (enter user logins, comma-separated, **since 1.0.3**), select all, and deselect all. Write actions return a success/partial-failure message.
 -   **Create and ask AI**: tap + at the top right of the list to open the new-issue form with a title, description, labels, and assignees; on the detail page, "Ask AI to fix this issue" turns the issue info into a prompt. The AI reads the issue, edits code, runs tests, creates and pushes a branch, then calls `createPullRequest` to open a pull request that references the issue.
 -   **AI tools**: the AI can use `listIssues` / `getIssue` to view the list and detail automatically; `getIssue` returns the first 10 comments by default (use `commentLimit` for up to 100), and comments often contain supplementary details, so the AI should read them before working on the issue; `createIssue` / `updateIssue` can create, close, comment, change labels and assignees, and require your confirmation before executing.
 
@@ -205,7 +205,7 @@ The fifth tab on the Git page, "PR", lets you browse, review, and manage GitHub 
 
 -   **List**: each row shows state (open / draft / merged / closed), title, number, author, head → base branch, and CI summary. The top lets you filter by open / closed / all, sort by newest, oldest, or last updated, and create a pull request with + on the right.
 -   **CI status**: the list fetches check status (passed / failed / running) for the first 20 pull requests, while the detail page always fetches the full result. When no GitHub Actions checks exist, it falls back to legacy commit statuses.
--   **Detail**: tap a pull request to see its description, labels, line stats, commit history, changed files, CI check details (failed checks include a summary), and comments; you can post or delete your own comments.
+-   **Detail**: tap a pull request to see its description, labels, line stats, commit history, changed files, CI check details (failed checks include a summary), and comments; you can post or delete your own comments, or copy the link and open the pull request in a browser.
 -   **Manage**: close or reopen a pull request from the detail page; open, non-draft pull requests can be merged with a merge commit, squash, or rebase after confirmation. Merge failures are usually caused by conflicts, branch protection, or failing checks.
 -   **Create**: tap + on the list to create from an existing branch, or commit the current changes to a new branch first (the app stages, commits, and pushes automatically).
 -   **AI review**: tap "Ask AI to review" on the detail page to put a prompt with the pull request number, title, branches, and CI status into the current chat draft. After you send it, the AI calls `getPullRequest` to confirm the scope and `reviewPr` to fetch the diff and review it file by file.
