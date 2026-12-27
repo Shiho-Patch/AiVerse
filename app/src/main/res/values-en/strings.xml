@@ -4124,6 +4124,9 @@ Use `/goal pause`, `/goal resume`, or `/goal clear` anytime.</string>
     <string name="plugin_deps_missing_manifest">Missing npm dependency manifest</string>
     <string name="plugin_deps_create_dir_failed">Failed to create the npm dependency staging directory</string>
     <string name="plugin_deps_tab_title">Preparing dependencies for %1$s</string>
+    <string name="plugin_dev_deps_tab_title">Dev dependencies %1$s</string>
+    <string name="plugin_dev_build_tab_title">Build dev plugin %1$s</string>
+    <string name="plugin_dev_page_server_tab_title">Page dev server %1$s</string>
     <string name="plugin_deps_npm_no_node_modules">npm finished but did not create node_modules</string>
     <string name="plugin_deps_install_failed">Dependency installation failed: %1$s</string>
     <string name="plugin_deps_timeout">Dependency installation timed out</string>
@@ -4189,6 +4192,8 @@ Use `/goal pause`, `/goal resume`, or `/goal clear` anytime.</string>
     <string name="skills_group_plugin">From Plugins</string>
     <string name="subagents_group_plugin">From Plugins</string>
     <string name="plugins_item_readonly_hint">This item is provided by plugin "%1$s". Manage or disable it in Plugin Settings.</string>
+    <string name="card_form_param_placeholder">Parameter value</string>
+    <string name="card_form_add_param">Add parameter</string>
     <string name="mermaid_view_large">View diagram larger</string>
     <string name="plugin_theme_dev_unsupported">Theme packs do not support developer sideloading. Import the pack as a ZIP instead.</string>
     <string name="plugins_error_dev_dependencies_missing">Project dependencies are not installed. Open the project directory in the terminal and run: %1$s</string>
