@@ -10,6 +10,7 @@ name: Nightly Build
 #   prepare —— 计算版本号 + 早退检测 + JDK + 迁移/插件对账（只跑一次），产出 ver/tag/sha/skip/prev_sha 供下游复用
 #   build   —— matrix 三个 beta 包（universal / armsolo / x86solo）并行构建，各自 upload-artifact
 #   release —— needs: [prepare, build]，等三个产物全部就绪后 download-artifact 汇总、拼 README、发布到测试版仓库
+#   coverage —— 全量单测 + Kover 覆盖率门禁（PR 单测已按分片拆开，覆盖率需要全量数据，故放夜间；与 build 并行）
 on:
   schedule:
     # 北京时间 6:00 / 12:00 / 18:00（= UTC 前一天22:00 / 当天4:00 / 10:00）
@@ -223,6 +224,67 @@ jobs:
             app/build/outputs/mapping/${{ matrix.name }}/beta/usage.txt
           if-no-files-found: warn
           retention-days: 90
+
+  # ── 覆盖率门禁（夜间全量跑）：PR 单测按分片并行，Kover 覆盖率需要全量测试数据，故放这里。
+  #    与 build 并行独立，不依赖 prepare 的 skip 早退（是否发版与覆盖率无关）。
+  coverage:
+    name: Coverage gate (Kover)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # 预编译 native 库剥离：镜像自带就跳过，缺了现装（版本与 app/build.gradle.kts 的 ndkVersion 对齐）。
+      - name: 确保 NDK 可用
+        run: |
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          [ -d "$SDK/ndk/27.0.12077973" ] || yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "ndk;27.0.12077973" > /dev/null
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x ./gradlew
+
+      - name: 选择可用 Gradle 镜像（非 2xx 自动切下一个）
+        run: bash scripts/select-gradle-mirror.sh
+
+      # koverVerifyUniversalDebug 会自动触发全量单测并做插桩，再按 app/build.gradle.kts 的阈值校验行/分支覆盖率。
+      # 与 PR 单测一样：Robolectric 下载抖动时重试一次。
+      - name: Verify coverage gate (full unit tests + Kover)
+        run: |
+          set -euo pipefail
+          run_tests() {
+            ./gradlew :app:koverVerifyUniversalDebug \
+              -PtestForks=2 \
+              -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=768m -XX:+UseParallelGC" \
+              --stacktrace
+          }
+          if ! run_tests; then
+            echo "::warning title=Coverage retry::首次覆盖率检查失败，重试一次以排除 Robolectric 下载抖动"
+            run_tests
+          fi
+
+      - name: Upload coverage test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-coverage-test-reports
+          path: |
+            app/build/test-results/testUniversalDebugUnitTest/
+            app/build/reports/tests/testUniversalDebugUnitTest/
+          if-no-files-found: ignore
+          retention-days: 7
 
   # ── 阶段 3：发布。needs: [prepare, build] 保证三个 APK 全部构建完成（且成功）才进入；
   #    download-artifact 汇总产物、拼 README、输出摘要、发布到测试版仓库 Releases。

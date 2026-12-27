@@ -15,8 +15,15 @@ plugins {
     id("org.jetbrains.kotlinx.kover")
 }
 
-// 覆盖率门禁：行/分支覆盖率均不得低于基线，CI 中执行 koverVerifyUniversalDebug 强制阻断。
+// 覆盖率门禁：行/分支覆盖率均不得低于基线，夜间 coverage job 执行 koverVerifyUniversalDebug 强制阻断。
+// PR 分片单测传 -PkoverDisabled=true 关闭插桩：分片覆盖率不完整不能做门禁，也省掉插桩开销。
+val koverDisabledForTests = providers.gradleProperty("koverDisabled").orNull == "true"
 kover {
+    currentProject {
+        instrumentation {
+            disableForAll = koverDisabledForTests
+        }
+    }
     reports {
         verify {
             rule {
