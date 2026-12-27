@@ -179,6 +179,8 @@ private fun ChangelogText(changelog: String) {
         compact = true,
         // GitHub 的 > [!NOTE] 等告警块渲染成带图标的卡片；非告警引用块仍走库默认样式。
         blockQuote = githubAlertBlockQuote(),
+        // 更新日志只有几 KB，首帧同步解析，避免弹窗先显示裸 Markdown、两三秒后才变成排版内容。
+        parseImmediately = true,
     )
 }
 

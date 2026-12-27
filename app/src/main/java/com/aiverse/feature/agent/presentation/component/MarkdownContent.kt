@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -147,7 +148,9 @@ internal fun MarkdownContent(
     /** 代码块显示行号。 */
     codeShowLineNumber: Boolean = false,
     /** 引用块自定义渲染（GitHub 告警卡片等）；null 时走渲染库默认样式，聊天页观感不变。 */
-    blockQuote: (@Composable (MarkdownComponentModel) -> Unit)? = null
+    blockQuote: (@Composable (MarkdownComponentModel) -> Unit)? = null,
+    /** 首帧同步解析 Markdown；仅用于内容较短的弹窗/详情，避免异步解析完成前闪现裸 Markdown 原文。 */
+    parseImmediately: Boolean = false
 ) {
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val semantic = MaterialTheme.semanticColors
@@ -248,7 +251,11 @@ internal fun MarkdownContent(
         // 显示原文纯文本，流式场景下每次文本变化都会闪现「最新文本的裸文本」（底部字在闪）。
         // 因此 Loading 期间优先渲染最近一次成功解析的结果（旧文本的完整 md 排版），解析
         // 完成后再平滑切到新文本，内容只增不跳。
-        val mdState = rememberMarkdownState(content = processed, retainState = true)
+        val mdState = rememberMarkdownState(
+            content = processed,
+            retainState = true,
+            immediate = parseImmediately || LocalInspectionMode.current,
+        )
         val parseState by mdState.state.collectAsState()
         val cachedState = cache?.get(processed)
         val prefixFallback = cache?.getBestPrefix(processed)
