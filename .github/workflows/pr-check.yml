@@ -75,7 +75,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          # 仅 PR 用只读缓存，避免被 PR 改动污染；写回留给 main 上的 push 流程。
+          # 仅 PR 用只读缓存，避免被 PR 改动污染；写回由 nightly-build.yml（main 分支）负责刷新。
           cache-read-only: true
 
       - name: Grant execute permission for gradlew
