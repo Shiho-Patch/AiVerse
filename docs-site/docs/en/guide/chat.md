@@ -187,6 +187,12 @@ Typing `@` in the input box pops up a file search menu; type a keyword to fuzzy-
 
 The mini-gauge ring in the top title bar reflects how much of the model's available input budget is used, not cumulative consumption. Before sending it estimates the usage added by the new input, the reply, and tool results, and calibrates with the actual report after the model returns; the screen-reading description distinguishes estimated usage. After switching models, compressing, or reverting, the old usage baseline is no longer carried over and subsequent requests are recalculated.
 
+The detail panel opened from the ring shows:
+
+- The current usage percentage, "used / context budget", and the current model name at the top.
+- A progress bar with a vertical marker at the auto-compaction threshold (default 85%, configurable under "Settings → General → Auto-compaction threshold"); below it are "Auto-compact at N%" and a "Compact now" button (disabled when the context is empty).
+- Category breakdown: tokens and share for **Files/Images**, **MCP/Tools**, **Thinking**, and **Other**; category figures are estimates and for reference only.
+
 As the context approaches the threshold, earlier conversation turns into a handoff summary while the most recent messages are kept. History organization and summary material processing happen in the background, and you can still browse messages during compression. After a successful compression, the divider and summary card appear at the position that triggered this compression, not at the truncation point of the compressed history. When the compression model's window is small it processes in chunks, which may increase waiting time and call cost; if the summary is empty, truncated, or can't free enough space, the original history isn't replaced. An explicit context overflow is automatically retried with compression at most once; if it still fails, please shorten your input, reduce tools, or check the model's window setting.
 
 When the model's window is very small (e.g. a locally deployed 30k context), the system prompt and tool definitions themselves take up most of the window. If that portion plus the most recent messages that must be kept already exceeds the trigger line, compression can't free space either, and in that case it won't compress repeatedly. Please confirm the model's context window is filled in correctly in "Settings → AI Providers", and try to reduce the enabled tools, MCP, and memory entries.

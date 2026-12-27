@@ -19,7 +19,7 @@ What actually takes effect is the merge of the two, with **project-level taking 
 
 ## MCP Servers Provided by Plugins
 
-Once a plugin that declares MCP configuration is enabled, its servers automatically join the active connection list with no manual setup, following the plugin's on/off state: connected when enabled, disconnected and removed when disabled or uninstalled, and reconnected with the new configuration on plugin updates. Plugin server names carry a `plugin__` prefix so they never overwrite global or project entries you added by hand; if a plugin's original server name collides with a manual configuration, the manual configuration wins.
+Once a plugin that declares MCP configuration is enabled, its servers automatically join the active connection list with no manual setup, following the plugin's on/off state: connected when enabled, disconnected and removed when disabled or uninstalled, and reconnected with the new configuration on plugin updates. Plugin servers are renamed to `plugin__<pluginId>__<localId>__<originalServerName>` (characters other than letters, digits, underscore, and hyphen become underscores), giving them a separate `plugin__` namespace so they never overwrite global or project entries you added by hand; only if a user configuration happens to use the exact rewritten name does the user configuration win and the plugin entry get skipped.
 
 These servers **do not** appear in the server list on this page and cannot be edited or deleted here; view them under "capabilities" in "Settings → Plugins → plugin details". Plugin-provided MCP servers are also subject to global settings such as "MCP request timeout" and "MCP lazy tool loading".
 

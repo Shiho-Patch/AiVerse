@@ -58,6 +58,8 @@ When creating or editing a role, the following fields are available:
 -   **Enable / Disable**: You can disable custom roles you do not need; once disabled they no longer appear in the switchable list. Built-in preset roles cannot be disabled, and their persona text is always injected. If you do not want a built-in role's default persona, you can clear its persona text on the edit page.
 -   **Delete**: You can delete custom roles.
 
+**Batch operations**: the "Multi-select" button at the top-right of the role list enters batch mode; only custom roles can be checked — built-in roles cannot be selected and "Select all" does not include them. After selecting, you can enable, disable, or delete them in batch; batch deletion asks for confirmation and cannot be undone.
+
 ## Importing a Role from a Markdown File
 
 In the "Identity" group of the role edit page, tap "Import" to fill in a role quickly from a Markdown or plain-text file (`.md` / `.txt`):

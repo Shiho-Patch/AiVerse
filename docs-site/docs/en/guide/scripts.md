@@ -20,7 +20,7 @@ Plugins come from third-party developers; make sure you trust the source before 
 | Skills and sub-agents | Added automatically to the AI's skill / sub-agent lists |
 | UI entries | End of Settings groups, bottom of the sidebar, chat top-bar menu, empty-state suggestions, session long-press menu, file-tree long-press menu, editor selection menu |
 | Project tool pages | Project tools drawer on the right |
-| MCP servers | Merged into MCP connections as the plugin is enabled/disabled; listed in the plugin detail "capabilities", but not shown or editable in the "Settings → MCP servers" list |
+| MCP servers | Merged into MCP connections as the plugin is enabled/disabled, under the `plugin__<pluginId>__<localId>__<name>` namespace; listed in the plugin detail "capabilities", but not shown or editable in the "Settings → MCP servers" list |
 | AI providers | Entries tagged "plugin" under "Settings → AI providers" |
 | Chat modes | The "Plugin modes" group in the mode menu; pair it with the "Mode Manager" plugin to create modes visually on its config page |
 | External session sources | A new source group in the sidebar |
@@ -119,6 +119,8 @@ The "**Trending**" chip sits next to "All / Official / Update available" in the 
 
 The filter row is single-select: tapping a chip stays on that chip, and tapping it again keeps it selected instead of jumping back to "All". Use the "All" chip on the left to clear the filter.
 
+After "All / Official / Update available / Trending", the filter row also appends the category tags actually present in the current index (Provider, Tool, Skill, Agent, MCP, UI, Integration, Other). These tags are mutually exclusive with the quick filters above and are single-select too; tap "All" to clear all filters.
+
 - **How it ranks**: heat comes from each plugin's recent download growth — daily downloads are smoothed with a logarithm, then blended as 0.7 × the last-7-day mean plus 0.3 × the last-28-day mean. Plugins with no download growth in the past 30 days are left out.
 - **Slots**: the top 10 places hold 6 **trend slots** (pure heat) and 4 **recommendation slots**, pinned at positions 3, 5, 7 and 9; everything after #10 follows by heat. When fewer than 10 entries qualify, no recommendation slots are used.
 - **Rotation**: the list changes every 6 hours, four times a day (02:00, 08:00, 14:00, 20:00). While you stay on the page it re-ranks automatically; no manual refresh needed.
@@ -130,6 +132,9 @@ The filter row is single-select: tapping a chip stays on that chip, and tapping 
 
 The header shows the plugin name, author and a "Developer" tag on the left, and the version plus a "Version" tag on the right. Below sits a row of metrics — stars, installs, minimum host version — then the "About / Changelog" tabs. Stars, installs and the changelog come from the code repository; when they cannot be fetched the value reads "—", and switching to "Changelog" or tapping "Retry" requests them again.
 
+-   **About**: the full description, plus the index-provided category, license, homepage (openable), index source, and source repository (openable); missing fields are hidden.
+-   **Changelog**: a Release list with release notes, including versions marked "Pre-release"; when the network is unavailable the cached content is shown with a notice, and a failed fetch offers "Retry".
+
 **Plugin settings (gear, top right)**
 
 | Item | Notes |
@@ -139,6 +144,8 @@ The header shows the plugin name, author and a "Developer" tag on the left, and 
 | Plugin update reminders | On by default: silently checks installed plugins for newer versions at startup and shows pending updates; turning it off clears the pending list immediately and stops checking |
 | Plugin dependency package manager | `npm` by default, switchable to `pnpm`; takes effect the next time dependencies are prepared; pnpm dependencies are hard-linked from the container's global store |
 | Developer sideloading | See option 4 |
+
+The bottom of the plugin settings page also offers two doc links: "About plugins" (opens this user guide) and "Develop plugins" (opens the plugin developer guide).
 
 ### Option 4: the developing directory (edit and retry)
 
