@@ -83,7 +83,7 @@ class PluginExecutionChannelResolver @Inject constructor(
         val context = resolve(value)
         val elements = executionModeHolder.overrideMode(context.mode) +
             BackendExecutionContext.bind(workspace = context.workspace) +
-            currentContext.asContextElement(context)
+            callContext.asContextElement(context)
         return withContext(elements) { block(context) }
     }
 
@@ -134,9 +134,9 @@ class PluginExecutionChannelResolver @Inject constructor(
     }
 
     internal companion object {
-        private val currentContext = ThreadLocal<PluginExecutionChannelContext>()
+        private val callContext = ThreadLocal<PluginExecutionChannelContext>()
 
         /** 当前协程若处于插件执行通道内，返回本次通道快照。 */
-        internal fun currentContext(): PluginExecutionChannelContext? = currentContext.get()
+        internal fun currentContext(): PluginExecutionChannelContext? = callContext.get()
     }
 }

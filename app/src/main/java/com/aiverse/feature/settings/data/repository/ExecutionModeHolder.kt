@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.coroutines.ThreadContextElement
+import kotlinx.coroutines.ThreadContextElement
 import kotlinx.coroutines.asContextElement
 
 /**
