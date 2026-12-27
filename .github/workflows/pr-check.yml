@@ -4,8 +4,8 @@ name: PR 检查
 # 提 PR / 推新提交会自动跑；也能在 Actions 页手动触发指定分支重跑。
 # 打 v* tag 的发版构建走 android-release.yml，不在这里。
 #
-# 结构：build（编译 + 签名 + 上传，一个 job 内完成）/ unit-test（单元测试）两个 job 并行独立跑；
-# gate 汇总两者结果，都成功（或被跳过）才放行。构建完成先签名、签完再上传，不产生未签名中间包。
+# 结构：build / unit-test / lint / frontend-checks 四个 job 并行独立跑；
+# gate 汇总各 job 结果，全部成功（或被跳过）才放行。构建完成先签名、签完再上传，不产生未签名中间包。
 on:
   # 跟随 PR 自动跑：新建、推新提交、重开都会触发。
   # 只对会进编译/脚本校验的路径生效：纯文档（docs-site、docs、README、*.md 公告）
@@ -251,10 +251,12 @@ jobs:
           # GitHub runner 偶发连不上 Maven，表现为 classMethod FAILED + MavenArtifactFetcher IOException，
           # 不是断言失败。失败时原样重跑一次（Gradle 缓存已热，代价很小），真回归仍会第二次失败。
           ./gradlew :app:testUniversalDebugUnitTest \
+            -PtestForks=2 \
             -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=768m -XX:+UseParallelGC" \
             --stacktrace || {
               echo "::warning title=Unit tests retry::首次单测失败，重试一次以排除 Robolectric 下载抖动"
               ./gradlew :app:testUniversalDebugUnitTest \
+                -PtestForks=2 \
                 -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=768m -XX:+UseParallelGC" \
                 --stacktrace
             }
@@ -263,13 +265,6 @@ jobs:
       - name: Verify coverage gate
         run: >-
           ./gradlew :app:koverVerifyUniversalDebug
-          -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=768m -XX:+UseParallelGC"
-          --stacktrace
-
-      # Android lint：静态检查必须执行，不跳过；失败直接阻断 PR。
-      - name: Run Android lint
-        run: >-
-          ./gradlew :app:lintUniversalDebug
           -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=768m -XX:+UseParallelGC"
           --stacktrace
 
@@ -282,7 +277,55 @@ jobs:
           path: |
             app/build/test-results/testUniversalDebugUnitTest/
             app/build/reports/tests/testUniversalDebugUnitTest/
-            app/build/reports/lint-results-universalDebug.html
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # Android lint 独立 job：不依赖测试产物，与单测 / 编译并行，从单测关键路径里摘出去。
+  lint:
+    name: Android lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # 预编译 native 库剥离：镜像自带就跳过，缺了现装（版本与 app/build.gradle.kts 的 ndkVersion 对齐）。
+      - name: 确保 NDK 可用
+        run: |
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          [ -d "$SDK/ndk/27.0.12077973" ] || yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "ndk;27.0.12077973" > /dev/null
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x ./gradlew
+
+      - name: 选择可用 Gradle 镜像（非 2xx 自动切下一个）
+        run: bash scripts/select-gradle-mirror.sh
+
+      # Android lint：静态检查必须执行，不跳过；abortOnError = true 让 error 直接阻断 PR。
+      - name: Run Android lint
+        run: >-
+          ./gradlew :app:lintUniversalDebug
+          -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=768m -XX:+UseParallelGC"
+          --stacktrace
+
+      - name: Upload lint report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-lint-report
+          path: app/build/reports/lint-results-universalDebug.html
           if-no-files-found: ignore
           retention-days: 7
 
@@ -326,11 +369,11 @@ jobs:
       - name: Type-check Web UI
         run: npm --prefix web-ui run typecheck
 
-  # 汇总门禁：等 build / unit-test / frontend-checks 都结束后判定。
+  # 汇总门禁：等 build / unit-test / lint / frontend-checks 都结束后判定。
   # 仅当全部成功（或被跳过）时放行，任一失败或被取消则拦截。
   gate:
     name: Gate (build + tests + lint + frontend)
-    needs: [build, unit-test, frontend-checks]
+    needs: [build, unit-test, lint, frontend-checks]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -338,10 +381,11 @@ jobs:
         run: |
           BUILD="${{ needs.build.result }}"
           TEST="${{ needs.unit-test.result }}"
+          LINT="${{ needs.lint.result }}"
           FRONTEND="${{ needs.frontend-checks.result }}"
           is_ok() { [ "$1" = "success" ] || [ "$1" = "skipped" ]; }
-          if ! is_ok "$BUILD" || ! is_ok "$TEST" || ! is_ok "$FRONTEND"; then
-            echo "::error::门禁未通过（build=$BUILD, unit-test=$TEST, frontend=$FRONTEND）"
+          if ! is_ok "$BUILD" || ! is_ok "$TEST" || ! is_ok "$LINT" || ! is_ok "$FRONTEND"; then
+            echo "::error::门禁未通过（build=$BUILD, unit-test=$TEST, lint=$LINT, frontend=$FRONTEND）"
             exit 1
           fi
-          echo "构建、单测与前端检查均通过（build=$BUILD, unit-test=$TEST, frontend=$FRONTEND）"
+          echo "构建、单测、lint 与前端检查均通过（build=$BUILD, unit-test=$TEST, lint=$LINT, frontend=$FRONTEND）"

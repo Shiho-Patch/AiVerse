@@ -372,6 +372,10 @@ android {
         unitTests.isReturnDefaultValues = true
         // Robolectric（迁移测试）需要真实 Android resources
         unitTests.isIncludeAndroidResources = true
+        // CI 通过 -PtestForks=N 让测试类在多个 JVM fork 里并行（Kover 自动合并各 fork 的覆盖率数据）；
+        // 默认 1：本地 / IDE 保持单进程，避免内存翻倍。
+        val testForks = (providers.gradleProperty("testForks").orNull?.toIntOrNull() ?: 1).coerceIn(1, 8)
+        unitTests.all { it.maxParallelForks = testForks }
     }
 
     // 迁移测试（MigrationTestHelper）在 Robolectric 下从合并后的 assets 读 Room 导出的 schema，
