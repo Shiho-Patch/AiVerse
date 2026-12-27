@@ -609,15 +609,12 @@ class PluginManager internal constructor(
             .toMap()
     }
 
-    /** 读取并校验 [input] 中的插件包，通过后暂存等待 [install]。同一时刻只保留一个待确认的暂存包。 */
+    /** 读取并校验 [input] 中的插件包，通过后按独立 token 暂存等待 [install] 或 [discard]。 */
     suspend fun preview(input: InputStream): PluginPreviewResult = withContext(Dispatchers.IO) {
         try {
-            mutex.withLock {
-                ensureLoaded()
-                discardAll()
-            }
+            mutex.withLock { ensureLoaded() }
         } catch (e: IOException) {
-            FileLogger.w(TAG, "清理插件暂存包失败", e)
+            FileLogger.w(TAG, "加载插件状态失败", e)
             return@withContext PluginPreviewResult.Failed(listOf(PluginError(PluginErrorCode.STORAGE_FAILED)))
         }
         val token = UUID.randomUUID().toString()
@@ -667,13 +664,6 @@ class PluginManager internal constructor(
             if (!cleanup { deleteTree(pending.pkg.dir) }) return@withLock false
             staged.remove(token)
             true
-        }
-    }
-
-    private fun discardAll() {
-        staged.entries.forEach { (token, pending) ->
-            deleteTree(pending.pkg.dir)
-            staged.remove(token)
         }
     }
 

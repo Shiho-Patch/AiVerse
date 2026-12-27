@@ -33,6 +33,7 @@ import com.aiverse.feature.plugins.data.PluginStoreSettingsRepository
 // TODO(P3a): PluginIndexSourceRepository 由 data.index 提供；
 // AiVerse 已由 P3a 落地（data.index 目录已就绪），import 可直接解析。
 import com.aiverse.feature.plugins.data.index.NoMatchingReleaseException
+import com.aiverse.feature.plugins.data.index.normalizeRepositoryInput
 import com.aiverse.feature.plugins.data.index.PluginIndexClient
 import com.aiverse.feature.plugins.data.index.PluginIndexSource
 import com.aiverse.feature.plugins.data.index.PluginIndexSourceRepository
@@ -77,6 +78,7 @@ import com.aiverse.feature.plugins.runtime.PluginRuntimeManager
 import com.aiverse.feature.plugins.runtime.PluginRuntimeStatus
 import com.aiverse.feature.plugins.runtime.PluginShizukuRunner
 import com.aiverse.feature.plugins.runtime.PluginSshRunner
+import com.aiverse.feature.plugins.runtime.PluginExecutionChannelResolver
 import com.aiverse.feature.plugins.runtime.PluginTerminalRunner
 import com.aiverse.feature.plugins.runtime.PluginTipManager
 import com.aiverse.feature.plugins.runtime.PluginToolService
@@ -100,7 +102,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -236,6 +241,7 @@ class PluginsViewModel @Inject constructor(
     private val dependencyCoordinator: PluginDependencyCoordinator,
     private val pluginHookDispatcher: PluginHookDispatcher,
     private val pluginTerminalRunner: PluginTerminalRunner,
+    private val executionChannelResolver: PluginExecutionChannelResolver,
     private val pluginProviderRegistrar: PluginProviderRegistrar,
     private val shizukuPermissionRepository: PluginShizukuPermissionRepository,
     private val sshPermissionRepository: PluginSshPermissionRepository,
@@ -452,6 +458,7 @@ class PluginsViewModel @Inject constructor(
     private val _repositoryResolve = MutableStateFlow<PluginRepositoryResolveState>(PluginRepositoryResolveState.Idle)
     val repositoryResolve: StateFlow<PluginRepositoryResolveState> = _repositoryResolve.asStateFlow()
     private var repositoryResolveJob: Job? = null
+    private val repositoryResolveGeneration = RepositoryResolveRequestGeneration()
 
     /** 正在切换启停的插件及其目标状态；同一插件切换完成前再次点击会被忽略。 */
     private val pendingEnabled = ConcurrentHashMap<String, Boolean>()
@@ -678,86 +685,142 @@ class PluginsViewModel @Inject constructor(
             return
         }
         repositoryResolveJob?.cancel()
+        val request = repositoryResolveGeneration.next()
         _repositoryResolve.value = PluginRepositoryResolveState.Resolving
         repositoryResolveJob = viewModelScope.launch(Dispatchers.IO) {
-            try {
+            val state = try {
                 val assets = indexClient.resolveRepositoryReleases(repository)
                 when {
-                    assets.isEmpty() -> _repositoryResolve.value =
-                        PluginRepositoryResolveState.Failed(R.string.plugins_error_release_not_found)
+                    assets.isEmpty() -> PluginRepositoryResolveState.Failed(
+                        R.string.plugins_error_release_not_found
+                    )
                     assets.size == 1 -> {
                         repositoryResolveJob = null
-                        _repositoryResolve.value = PluginRepositoryResolveState.Idle
+                        repositoryResolveGeneration.runIfCurrent(request) {
+                            _repositoryResolve.value = PluginRepositoryResolveState.Idle
+                        }
                         installFromRepository(repository, assets.first())
+                        return@launch
                     }
-                    else -> _repositoryResolve.value =
-                        PluginRepositoryResolveState.Choose(repository, assets)
+                    else -> PluginRepositoryResolveState.Choose(repository, assets)
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: NoMatchingReleaseException) {
                 FileLogger.w(TAG, "仓库没有可用 Release: $repository", e)
-                _repositoryResolve.value =
-                    PluginRepositoryResolveState.Failed(R.string.plugins_error_release_not_found)
+                PluginRepositoryResolveState.Failed(R.string.plugins_error_release_not_found)
             } catch (e: IOException) {
                 FileLogger.w(TAG, "解析仓库 Release 失败: $repository", e)
-                _repositoryResolve.value =
-                    PluginRepositoryResolveState.Failed(R.string.plugins_error_repository_unreachable)
+                PluginRepositoryResolveState.Failed(R.string.plugins_error_repository_unreachable)
             } catch (e: Exception) {
                 FileLogger.w(TAG, "解析仓库 Release 失败: $repository", e)
-                _repositoryResolve.value =
-                    PluginRepositoryResolveState.Failed(R.string.plugins_error_repository_unreachable)
+                PluginRepositoryResolveState.Failed(R.string.plugins_error_repository_unreachable)
+            }
+            repositoryResolveGeneration.runIfCurrent(request) {
+                _repositoryResolve.value = state
             }
         }
     }
 
-    /** 下载选定的仓库 Release 资产，校验后进入统一安装预览。 */
+    /** 下载选定的仓库 Release 资产，校验包身份与仓库一致后进入统一安装预览。 */
     fun installFromRepository(repository: String, asset: PluginReleaseAsset) {
         if (_importState.value !is PluginImportState.Idle && _importState.value !is PluginImportState.Failed) return
         repositoryResolveJob?.cancel()
         repositoryResolveJob = null
+        repositoryResolveGeneration.next()
         _repositoryResolve.value = PluginRepositoryResolveState.Idle
         _importState.value = PluginImportState.Reading
+        val normalizedRepository = normalizeRepositoryInput(repository)
+        val official = PluginOfficialRepositories.isOfficial(normalizedRepository)
         viewModelScope.launch(Dispatchers.IO) {
-            val file = runCatching { indexClient.download(asset).file }.getOrElse { e ->
-                FileLogger.w(TAG, "从仓库下载插件包失败: ${asset.name}", e)
-                _importState.value = PluginImportState.Failed(
-                    errors = emptyList(),
-                    messageRes = R.string.plugins_error_download_failed
-                )
-                return@launch
-            }
-            val result = try {
-                file.inputStream().use { manager.preview(it) }
-            } catch (e: Exception) {
-                FileLogger.w(TAG, "读取仓库下载的插件包失败: ${asset.name}", e)
-                PluginPreviewResult.Failed(listOf(PluginError(PluginErrorCode.ARCHIVE_UNREADABLE)))
-            } finally {
-                file.delete()
-            }
-            _importState.value = when (result) {
-                is PluginPreviewResult.Ready -> {
-                    val official = PluginOfficialRepositories.isOfficial(repository)
-                    PluginImportState.Preview(
-                        preview = result.preview,
-                        origin = PluginInstallOrigin(
-                            kind = PluginInstallOrigin.KIND_REPOSITORY,
-                            repository = repository,
-                            sourceName = repositoryDisplayName(repository),
-                            official = official
-                        ),
-                        expectedRepository = if (official) null else repository,
-                        sourceLabel = repositoryDisplayName(repository),
-                        officialSource = official
+            var stagedToken: String? = null
+            try {
+                val operationContext = currentCoroutineContext()
+                val packageFile = try {
+                    indexClient.download(asset)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    FileLogger.w(TAG, "从仓库下载插件包失败: ${asset.name}", e)
+                    _importState.value = PluginImportState.Failed(
+                        errors = emptyList(),
+                        messageRes = R.string.plugins_error_download_failed
                     )
+                    return@launch
                 }
-                is PluginPreviewResult.Failed -> PluginImportState.Failed(result.errors)
+                val result = try {
+                    withContext(NonCancellable) {
+                        operationContext.ensureActive()
+                        packageFile.file.inputStream().use { input ->
+                            manager.preview(input).also { previewResult ->
+                                if (previewResult is PluginPreviewResult.Ready) {
+                                    stagedToken = previewResult.preview.token
+                                }
+                            }
+                        }
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    FileLogger.w(TAG, "读取仓库下载的插件包失败: ${asset.name}", e)
+                    PluginPreviewResult.Failed(listOf(PluginError(PluginErrorCode.ARCHIVE_UNREADABLE)))
+                } finally {
+                    if (!packageFile.file.delete() && packageFile.file.exists()) {
+                        FileLogger.w(TAG, "删除已读取的插件包失败: ${packageFile.file.name}")
+                    }
+                }
+                operationContext.ensureActive()
+                _importState.value = when (result) {
+                    is PluginPreviewResult.Ready -> {
+                        if (!repositoryAssetIdentityMatches(
+                                result.preview.manifest,
+                                asset,
+                                normalizedRepository
+                            )
+                        ) {
+                            PluginImportState.Failed(listOf(PluginError(PluginErrorCode.CONTENT_INVALID, asset.name)))
+                        } else {
+                            stagedToken = null
+                            PluginImportState.Preview(
+                                preview = result.preview,
+                                origin = PluginInstallOrigin(
+                                    kind = PluginInstallOrigin.KIND_REPOSITORY,
+                                    repository = normalizedRepository,
+                                    sourceName = repositoryDisplayName(normalizedRepository),
+                                    official = official
+                                ),
+                                expectedRepository = if (official) null else normalizedRepository,
+                                sourceLabel = repositoryDisplayName(normalizedRepository),
+                                officialSource = official
+                            )
+                        }
+                    }
+                    is PluginPreviewResult.Failed -> PluginImportState.Failed(result.errors)
+                }
+            } catch (e: CancellationException) {
+                if (_importState.value is PluginImportState.Reading) {
+                    _importState.value = PluginImportState.Idle
+                }
+                throw e
+            } finally {
+                stagedToken?.let { token ->
+                    withContext(NonCancellable) {
+                        try {
+                            if (!manager.discard(token)) {
+                                FileLogger.w(TAG, "丢弃插件暂存包失败: ${asset.name}")
+                            }
+                        } catch (e: Exception) {
+                            FileLogger.w(TAG, "丢弃插件暂存包失败: ${asset.name}", e)
+                        }
+                    }
+                }
             }
         }
     }
 
     /** 关闭仓库输入 / 选择流程时取消解析并清空错误。 */
     fun resetRepositoryResolve() {
+        repositoryResolveGeneration.next()
         repositoryResolveJob?.cancel()
         repositoryResolveJob = null
         _repositoryResolve.value = PluginRepositoryResolveState.Idle
@@ -830,6 +893,10 @@ class PluginsViewModel @Inject constructor(
 
     /** 在线商店已完成下载与包校验后，把暂存包交给统一预览/安装弹层。 */
     fun showPreview(storePreview: PluginStorePreview) {
+        if (_importState.value !is PluginImportState.Idle && _importState.value !is PluginImportState.Failed) {
+            viewModelScope.launch(Dispatchers.IO) { manager.discard(storePreview.preview.token) }
+            return
+        }
         showPreview(
             preview = storePreview.preview,
             origin = storePreview.origin,
@@ -1494,6 +1561,7 @@ class PluginsViewModel @Inject constructor(
             styleOverrideStore = styleOverrideStore,
             pluginObservations = pluginObservationEvents,
             environment = pageEnvironment,
+            executionChannelResolver = executionChannelResolver,
             theme = theme,
             onClosePage = onClosePage,
             post = post,

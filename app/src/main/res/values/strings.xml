@@ -3315,6 +3315,8 @@
     <string name="onboarding_open_model_picker_desc">回到主页，点击输入框左侧的模型图标打开选择面板。</string>
     <string name="onboarding_choose_model_in_sheet_title">选择会话模型</string>
     <string name="onboarding_choose_model_in_sheet_desc">点击刚刚添加的模型，指定当前对话使用的 AI。</string>
+    <string name="onboarding_auto_mode_title">了解 AUTO 模式</string>
+    <string name="onboarding_auto_mode_desc">点击输入框下方的模式按钮可在 BUILD、PLAN、AUTO 间切换；AUTO 会自动放行大多数工具权限，少数高风险操作仍受安全保护。</string>
     <string name="onboarding_send_message_title">开始对话</string>
     <string name="onboarding_send_message_desc">模型已就绪，在输入框输入你的编程需求或问题，开始与 AI 助手协同工作。</string>
 
@@ -4195,4 +4197,5 @@ AI 将自主循环推进（工具自动放行、PLAN 停用），直到达成、
     <string name="plugin_theme_dev_unsupported">主题包不支持开发者侧载，请将其打包为 ZIP 后导入。</string>
     <string name="plugins_error_dev_dependencies_missing">项目依赖尚未安装，请先在终端进入项目目录执行：%1$s</string>
     <string name="plugins_error_dev_build_failed">自动构建失败，完整输出见「构建开发插件」终端标签：%1$s</string>
+    <string name="plugin_chat_received_file">已接收文件：%1$s（%2$s）</string>
 </resources>

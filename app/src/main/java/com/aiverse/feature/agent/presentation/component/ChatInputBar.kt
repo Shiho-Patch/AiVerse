@@ -861,7 +861,9 @@ internal fun ChatInputBar(
                                 shape = RoundedCornerShape(Radius.xs),
                                 contentPadding = PaddingValues(start = Spacing.sm, end = Spacing.sm, top = 0.dp, bottom = 0.dp),
                                 // 与右侧 32dp 快捷图标齐平。
-                                modifier = Modifier.height(densityTokens.scale(32))
+                                modifier = Modifier
+                                    .onboardingTarget(OnboardingStep.AUTO_MODE)
+                                    .height(densityTokens.scale(32))
                             ) {
                                 Text(
                                     text = currentCustomMode?.displayName(modeLanguageTag)

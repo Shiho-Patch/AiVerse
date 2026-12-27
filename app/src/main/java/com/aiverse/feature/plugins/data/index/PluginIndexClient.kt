@@ -436,9 +436,18 @@ class PluginIndexClient @Inject constructor(
             val releases = repoReleases(owner, repo, forceRefresh = true)
             val candidates = releases.asSequence()
                 .filterNot { it.draft }
-                .flatMap { it.assets.asSequence() }
-                .filter { it.name.endsWith(".zip") }
-                .map { RepositoryAssetCandidate(it.name, it.browserDownloadUrl, it.size) }
+                .flatMap { release ->
+                    release.assets.asSequence()
+                        .filter { it.name.endsWith(".zip") }
+                        .map { asset ->
+                            RepositoryAssetCandidate(
+                                name = asset.name,
+                                url = asset.browserDownloadUrl,
+                                size = asset.size,
+                                prerelease = release.prerelease
+                            )
+                        }
+                }
                 .toList()
             pickRepositoryPluginAssets(candidates)
         }
@@ -678,24 +687,37 @@ class PluginIndexClient @Inject constructor(
     suspend fun download(
         asset: PluginReleaseAsset,
         onProgress: (downloaded: Long, total: Long) -> Unit = { _, _ -> }
-    ): DownloadedPluginPackage = withContext(Dispatchers.IO) {
-        downloadCancelled.set(false)
-        if (asset.size > MAX_ARCHIVE_BYTES) {
-            throw PluginIndexException("资产超过上限: ${asset.size}")
+    ): DownloadedPluginPackage {
+        var downloadedFile: File? = null
+        try {
+            return withContext(Dispatchers.IO) {
+                downloadCancelled.set(false)
+                if (asset.size > MAX_ARCHIVE_BYTES) {
+                    throw PluginIndexException("资产超过上限: ${asset.size}")
+                }
+                // 直链包（package_url）不带大小，size=0 时按上限约束；常规包按声明大小精确校验。
+                val maxBytes = if (asset.size > 0) asset.size else MAX_ARCHIVE_BYTES
+                val bytes = getBytes(
+                    mirrorCandidates(asset.url),
+                    maxBytes,
+                    noCache = true,
+                    expectedSize = asset.size.takeIf { it > 0 },
+                    expectZip = true,
+                    onProgress = onProgress
+                )
+                val file = File.createTempFile("plugin-${sha256(bytes).take(16)}-", ".zip", context.cacheDir)
+                downloadedFile = file
+                java.io.FileOutputStream(file).use { output ->
+                    output.write(bytes)
+                    output.fd.sync()
+                }
+                kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                DownloadedPluginPackage(file, asset)
+            }
+        } catch (e: Exception) {
+            downloadedFile?.delete()
+            throw e
         }
-        // 直链包（package_url）不带大小，size=0 时按上限约束；常规包按声明大小精确校验。
-        val maxBytes = if (asset.size > 0) asset.size else MAX_ARCHIVE_BYTES
-        val bytes = getBytes(
-            mirrorCandidates(asset.url),
-            maxBytes,
-            noCache = true,
-            expectedSize = asset.size.takeIf { it > 0 },
-            expectZip = true,
-            onProgress = onProgress
-        )
-        val file = File(context.cacheDir, "plugin-${sha256(bytes).take(16)}.zip")
-        file.writeBytes(bytes)
-        DownloadedPluginPackage(file, asset)
     }
 
     private fun assetName(id: String, version: String): String = "${id}_$version.zip"
@@ -1362,4 +1384,4 @@ internal const val PLUGIN_INDEX_CACHE_TTL_MS = 60L * 60 * 1000
 
 /** 上次成功取回距今是否还在一小时有效期内。 */
 internal fun isIndexCacheFresh(lastFetchedAt: Long, now: Long): Boolean =
-    lastFetchedAt > 0L && now - lastFetchedAt < PLUGIN_INDEX_CACHE_TTL_MS
+    lastFetchedAt > 0L && now >= lastFetchedAt && now - lastFetchedAt < PLUGIN_INDEX_CACHE_TTL_MS

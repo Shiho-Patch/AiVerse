@@ -41,6 +41,7 @@ import com.aiverse.feature.agent.domain.subagent.SubAgentEventType
 import com.aiverse.feature.agent.domain.session.AgentChatRequest
 import com.aiverse.feature.agent.domain.session.AgentChatRequestBus
 import com.aiverse.feature.agent.domain.session.AgentRunStateStore
+import com.aiverse.feature.agent.domain.session.ChatObservationEvents
 import com.aiverse.feature.agent.domain.session.MessagePersistenceUseCase
 import com.aiverse.feature.agent.domain.session.SessionUseCase
 import com.aiverse.feature.agent.domain.tool.ToolPermissionManager
@@ -165,6 +166,7 @@ class AgentRunManager @Inject constructor(
     internal val roleDao: RoleDao,
     internal val workspaceRepository: WorkspaceRepository,
     internal val backendRegistry: ExecutionBackendRegistry,
+    internal val chatObservationEvents: ChatObservationEvents,
     @ApplicationContext internal val context: Context
 ) {
 

@@ -97,7 +97,8 @@ class PluginRuntimeManager @Inject constructor(
     private val workflowAttachmentRegistry: PluginWorkflowAttachmentRegistry,
     private val workflowEventBus: PluginWorkflowEventBus,
     private val workspaceHostService: PluginWorkspaceHostService,
-    private val storeSettingsRepository: PluginStoreSettingsRepository
+    private val storeSettingsRepository: PluginStoreSettingsRepository,
+    private val executionChannelResolver: PluginExecutionChannelResolver
 ) {
 
     private class Entry(
@@ -471,6 +472,22 @@ class PluginRuntimeManager @Inject constructor(
         method: String,
         params: JsonObject
     ): JsonElement {
+        return if (method in CHANNEL_BOUND_METHODS) {
+            executionChannelResolver.withChannel(params["channel"]) { context ->
+                hostRequestInternal(pluginId, runtime, method, params, context.terminalProvider)
+            }
+        } else {
+            hostRequestInternal(pluginId, runtime, method, params, null)
+        }
+    }
+
+    private suspend fun hostRequestInternal(
+        pluginId: String,
+        runtime: PluginRuntime,
+        method: String,
+        params: JsonObject,
+        channelTerminalProvider: com.aiverse.feature.terminal.domain.TerminalSessionProvider?
+    ): JsonElement {
         val paths = PluginHostPaths(
             fileAccess = fileAccess,
             homeResolver = homeResolver,
@@ -531,7 +548,7 @@ class PluginRuntimeManager @Inject constructor(
             "host.overlay.postMessage" -> overlayPostMessage(pluginId, params)
             "host.overlay.update" -> overlayUpdate(pluginId, params)
             "host.tip" -> tip(pluginId, params)
-            "host.terminal.run" -> terminalRun(pluginId, params)
+            "host.terminal.run" -> terminalRun(pluginId, params, channelTerminalProvider)
             "host.terminal.poll" -> terminalPoll(pluginId, params)
             "host.terminal.stop" -> terminalStop(pluginId, params, close = false)
             "host.terminal.close" -> terminalStop(pluginId, params, close = true)
@@ -541,6 +558,10 @@ class PluginRuntimeManager @Inject constructor(
             "host.chat.createSession" -> hostCall { chatService.createSession(pluginId, params) }
             "host.chat.listMessages" -> hostCall { chatService.listMessages(pluginId, params) }
             "host.chat.sendMessage" -> hostCall { chatService.sendMessage(pluginId, params) }
+            "host.chat.listQueuedMessages" -> hostCall { chatService.listQueuedMessages(pluginId, params) }
+            "host.chat.cancelMessage" -> hostCall { chatService.cancelMessage(pluginId, params) }
+            "host.chat.editMessage" -> hostCall { chatService.editMessage(pluginId, params) }
+            "host.chat.sendFile" -> hostCall { chatService.sendFile(pluginId, params) }
             "host.chat.setDraft" -> hostCall { chatService.setDraft(pluginId, params) }
             "host.chat.stop" -> hostCall { chatService.stop(pluginId, params) }
             "host.chat.openSession" -> hostCall { chatService.openSession(pluginId, params) }
@@ -771,14 +792,18 @@ class PluginRuntimeManager @Inject constructor(
         }
     }
 
-    private suspend fun terminalRun(pluginId: String, params: JsonObject): JsonElement {
+    private suspend fun terminalRun(
+        pluginId: String,
+        params: JsonObject,
+        channelTerminalProvider: com.aiverse.feature.terminal.domain.TerminalSessionProvider? = null
+    ): JsonElement {
         val command = PluginHostPaths.requireString(params, "command").trim()
         val title = (params["title"] as? JsonPrimitive)?.contentOrNull
             ?.trim()
             ?.takeIf { it.isNotEmpty() }
             ?.take(MAX_TERMINAL_TITLE_CHARS)
         return try {
-            val tabId = terminalRunner.start(pluginId, command, title)
+            val tabId = terminalRunner.start(pluginId, command, title, channelTerminalProvider)
             buildJsonObject {
                 put("tabId", tabId)
                 put("state", "running")
@@ -972,6 +997,11 @@ class PluginRuntimeManager @Inject constructor(
         const val MAX_UNIX_SOCKET_PATH_BYTES = 100
         const val IPC_TOKEN_BYTES = 16
         val ipcRandom = SecureRandom()
+        val CHANNEL_BOUND_METHODS = setOf(
+            "host.fs.read", "host.fs.write", "host.fs.list", "host.fs.delete", "host.fs.stat",
+            "host.fs.mkdir", "host.fs.rename", "host.fs.copy", "host.fs.append",
+            "host.fs.readBinary", "host.fs.writeBinary", "host.bash", "host.terminal.run"
+        )
         /** 分享图片/文件的字节上限：与 [PluginSystemService.shareImage] 内部兜底一致，供 resolve 阶段提前校验。 */
         const val MAX_SHARE_IMAGE_BYTES = 20L * 1024 * 1024
     }

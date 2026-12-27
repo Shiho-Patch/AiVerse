@@ -108,14 +108,14 @@ Before removing a `host.*` method the host marks it deprecated: plugins still co
 | `host.fs.readBinary` | `{path}` | `{base64, size}`; up to 512 KiB per call |
 | `host.fs.writeBinary` | `{path, base64}` | Base64 write; up to 1 MiB decoded |
 
-Host file paths follow the same rules as the [page file interface](/en/advanced/plugin/ui-pages#files) and accept real paths, `~` and `data://`. Processes also get `AICODE_DATA_DIR` and `AICODE_WORKSPACE` environment variables; over SSH, `host.fs.*` operates on remote paths while the process's own file operations stay inside the phone container.
+Host file paths follow the same rules as the [page file interface](/en/advanced/plugin/ui-pages#files) and accept real paths, `~` and `data://`. Processes also get `AICODE_DATA_DIR` and `AICODE_WORKSPACE` environment variables; over SSH, `host.fs.*` operates on remote paths by default while the process's own file operations stay inside the phone container. `host.fs.*`, `host.bash`, `host.terminal.run` and `host.chat.sendFile` accept an optional `channel` (`follow` default / `local` phone local / `remote` current SSH server, which requires remote mode) to override the execution channel for that call only without changing global settings; unsupported channels fail with `CHANNEL_UNAVAILABLE`.
 
 ### Commands and terminal
 
 | Method | Parameters | Returns / limits |
 | --- | --- | --- |
-| `host.bash` | `{command, timeout?}` | `{output, exitCode, truncated}`; default 30 seconds, range 1–300; command up to 4000 characters |
-| `host.terminal.run` | `{command, title?}` | `{tabId, state}`; command up to 4000 characters |
+| `host.bash` | `{command, timeout?, channel?}` | `{output, exitCode, truncated}`; default 30 seconds, range 1–300; command up to 4000 characters |
+| `host.terminal.run` | `{command, title?, channel?}` | `{tabId, state}`; command up to 4000 characters; the tab stays bound to the channel that created it |
 | `host.terminal.poll` | `{tabId, offset}` | `{output, offset, state, exitCode?, truncated}`; after the command finishes `state` becomes `finished` with the real `exitCode` (`cancelled` means interrupted by `terminal.stop`); only the latest 128 KiB is kept |
 | `host.terminal.stop` | `{tabId}` | Sends Ctrl-C, closes after 2 seconds without exit |
 | `host.terminal.close` | `{tabId}` | Closes the tab |
@@ -129,9 +129,13 @@ Terminal tab ownership, visibility and lifecycle match the [page terminal interf
 | Method | Parameters | Returns / limits |
 | --- | --- | --- |
 | `host.chat.listSessions` | `{includeSubagents?, limit?}` | `{sessions}`; current workspace only, `limit` defaults to 50 with a max of 200 |
-| `host.chat.createSession` | `{title?, mode?}` | `{session}`; `mode` is `build` / `plan` only |
+| `host.chat.createSession` | `{title?, mode?}` | `{session}`; `mode` supports `build` / `plan` / `auto` |
 | `host.chat.listMessages` | `{sessionId, limit?, before?, after?}` | `{sessionId, messages, hasMore}`; `before` / `after` are exclusive |
-| `host.chat.sendMessage` | `{sessionId, text}` | `{sessionId, accepted}`; starts an ordinary AI turn and needs a live chat page |
+| `host.chat.sendMessage` | `{sessionId, text, messageId?, attachments?, interject?}` | `{sessionId, accepted, messageId?}`; starts an ordinary AI turn or queues it and needs a live chat page; `interject: true` delivers a user interjection into a busy session |
+| `host.chat.listQueuedMessages` | `{sessionId}` | `{sessionId, messages: [{messageId, text, createdAt, position}]}`; inspect the pending queue |
+| `host.chat.cancelMessage` | `{sessionId, messageId?}` or `{sessionId, all: true}` | `{sessionId, cancelled}`; returns `MESSAGE_NOT_FOUND` when no queued message matches |
+| `host.chat.editMessage` | `{sessionId, messageId, text}` | `{sessionId, messageId, queued, ok}`; edits a queued message (`queued: true`) or a persisted user message (`queued: false`, `MESSAGE_NOT_EDITABLE` when not editable) |
+| `host.chat.sendFile` | `{sessionId, path, name?, mimeType?, text?, channel?}` | `{sessionId, messageId, fileName, path, sizeBytes, accepted}`; reads the source file from the given channel and sends it as an attachment |
 | `host.chat.setDraft` | `{text, sessionId?, append?, at?}` | `{sessionId?, accepted}`; writes the input box, appends when `append` is true, `at: "cursor"` inserts at the current cursor/selection, needs a live chat page |
 | `host.chat.stop` | `{sessionId}` | `{sessionId, accepted}`; stops the session's AI turn |
 | `host.chat.openSession` | `{sessionId}` | `{sessionId, accepted}`; switches the chat page session |
@@ -139,7 +143,7 @@ Terminal tab ownership, visibility and lifecycle match the [page terminal interf
 | `host.chat.renameSession` | `{sessionId, title}` | `{ok, session}`; renames, title up to 100 characters |
 | `host.chat.pinSession` | `{sessionId, pinned}` | `{ok, session}`; pins or unpins |
 | `host.chat.deleteSession` | `{sessionId}` | `{sessionId, accepted}`; queues the delete; needs a live chat page |
-| `host.chat.getRunState` | `{sessionId}` | `{sessionId, run}` |
+| `host.chat.getRunState` | `{sessionId}` | `{sessionId, run, queuedCount}`; `queuedCount` is the pending queue length |
 | `host.chat.waitForRun` | `{sessionId, timeoutMs?}` | `{sessionId, timedOut, run}`; default 120 seconds, range 1–600 |
 | `host.chat.listApprovals` | `{sessionId}` | `{sessionId, tool, question, plan}`; absent items are `null` |
 | `host.chat.resolveToolApproval` | `{sessionId, requestId, choice}` | `{ok}`; `choice` accepts `once` / `allow` / `always` / `reject` / `deny` |

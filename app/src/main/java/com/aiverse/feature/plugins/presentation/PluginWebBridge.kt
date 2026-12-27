@@ -19,6 +19,7 @@ import com.aiverse.feature.plugins.overlay.AppForegroundMonitor
 import com.aiverse.feature.plugins.overlay.PluginOverlayException
 import com.aiverse.feature.plugins.runtime.PluginChatService
 import com.aiverse.feature.plugins.runtime.PluginEventBus
+import com.aiverse.feature.plugins.runtime.PluginExecutionChannelResolver
 import com.aiverse.feature.plugins.runtime.PluginHttpService
 import com.aiverse.feature.plugins.runtime.PluginIntrospectionService
 import com.aiverse.feature.plugins.runtime.PluginModelService
@@ -35,6 +36,7 @@ import com.aiverse.feature.plugins.runtime.PluginSshRunner
 import com.aiverse.feature.plugins.runtime.PluginSystemService
 import com.aiverse.feature.plugins.runtime.PluginTerminalException
 import com.aiverse.feature.plugins.runtime.PluginTerminalRunner
+import com.aiverse.feature.terminal.domain.TerminalSessionProvider
 import com.aiverse.feature.plugins.runtime.PluginTipException
 import com.aiverse.feature.plugins.runtime.PluginTipManager
 import com.aiverse.feature.plugins.overlay.PluginOverlayManager
@@ -109,6 +111,7 @@ class PluginWebBridge(
     private val styleOverrideStore: PluginStyleOverrideStore,
     private val pluginObservations: PluginObservationEvents,
     private val environment: PluginPageEnvironment,
+    private val executionChannelResolver: PluginExecutionChannelResolver,
     @Volatile private var theme: () -> String,
     @Volatile private var onClosePage: () -> Unit,
     @Volatile private var post: (String) -> Unit,
@@ -144,7 +147,7 @@ class PluginWebBridge(
     private val eventFlush = Runnable { flushEvents() }
     private val fileSubscriptions = PluginFileSubscriptions(
         scope = scope,
-        watch = { path, recursive -> environment.watch(hostPaths, path, recursive) },
+        watch = { path, recursive, channel -> environment.watch(hostPaths, path, recursive, channel) },
         emit = { payload -> postEvent("fs.changed", payload) }
     )
     private val eventSubscription = eventBus.subscribe(page.pluginId) { event ->
@@ -399,6 +402,19 @@ class PluginWebBridge(
         if (!isAuthorized()) {
             throw PluginHostException("PLUGIN_INACTIVE", "plugin page is no longer active: ${page.pluginId}")
         }
+        if (method in CHANNEL_BOUND_METHODS) {
+            return executionChannelResolver.withChannel(params["channel"]) { context ->
+                dispatchInternal(method, params, context.terminalProvider)
+            }
+        }
+        return dispatchInternal(method, params, null)
+    }
+
+    private suspend fun dispatchInternal(
+        method: String,
+        params: JsonObject,
+        channelTerminalProvider: TerminalSessionProvider?
+    ): JsonElement {
         return when (method) {
         "context" -> buildJsonObject {
             put("pluginId", page.pluginId)
@@ -512,7 +528,12 @@ class PluginWebBridge(
                 (it as? JsonPrimitive)?.booleanOrNull
                     ?: throw PluginHostException("PARAM_INVALID", "recursive must be a boolean")
             } ?: false
-            fileSubscriptions.add(id, path, recursive)
+            val channel = params["channel"]
+            if (channel != null && channel !is JsonPrimitive) {
+                throw PluginHostException("PARAM_INVALID", "channel must be a string")
+            }
+            environment.validateWatch(hostPaths, path, recursive, channel)
+            fileSubscriptions.add(id, path, recursive, channel)
             buildJsonObject { put("subscriptionId", id) }
         }
         "fs.unwatch" -> {
@@ -529,7 +550,7 @@ class PluginWebBridge(
         "overlay.postMessage" -> overlayPostMessage(params)
         "tip" -> tip(params)
         "plugin.invoke" -> invokePlugin(params)
-        "terminal.run" -> terminalRun(params)
+        "terminal.run" -> terminalRun(params, channelTerminalProvider)
         "terminal.poll" -> terminalPoll(params)
         "terminal.stop" -> terminalStop(params)
         "terminal.close" -> terminalClose(params)
@@ -539,6 +560,10 @@ class PluginWebBridge(
         "chat.createSession" -> chatService.createSession(page.pluginId, params)
         "chat.listMessages" -> chatService.listMessages(page.pluginId, params)
         "chat.sendMessage" -> chatService.sendMessage(page.pluginId, params)
+        "chat.listQueuedMessages" -> chatService.listQueuedMessages(page.pluginId, params)
+        "chat.cancelMessage" -> chatService.cancelMessage(page.pluginId, params)
+        "chat.editMessage" -> chatService.editMessage(page.pluginId, params)
+        "chat.sendFile" -> chatService.sendFile(page.pluginId, params)
         "chat.setDraft" -> chatService.setDraft(page.pluginId, params)
         "chat.stop" -> chatService.stop(page.pluginId, params)
         "chat.openSession" -> chatService.openSession(page.pluginId, params)
@@ -762,14 +787,17 @@ class PluginWebBridge(
     }
 
     /** 新建共享终端标签；后续通过 terminal.poll 读取输出。 */
-    private suspend fun terminalRun(params: JsonObject): JsonElement {
+    private suspend fun terminalRun(
+        params: JsonObject,
+        channelTerminalProvider: TerminalSessionProvider? = null
+    ): JsonElement {
         val command = PluginHostPaths.requireString(params, "command").trim()
         val title = (params["title"] as? JsonPrimitive)?.contentOrNull
             ?.trim()
             ?.takeIf { it.isNotEmpty() }
             ?.take(MAX_TERMINAL_TITLE_CHARS)
         return try {
-            val tabId = terminalRunner.start(page.pluginId, command, title)
+            val tabId = terminalRunner.start(page.pluginId, command, title, channelTerminalProvider)
             buildJsonObject {
                 put("tabId", tabId)
                 put("state", "running")
@@ -909,6 +937,11 @@ class PluginWebBridge(
         /** 单帧最多推送的事件条数；超出部分留到下一帧，避免单次脚本过长卡主线程。 */
         const val MAX_EVENT_BATCH_SIZE = 32
         const val UI_INVOKE_TIMEOUT_MS = 60_000L
+        val CHANNEL_BOUND_METHODS = setOf(
+            "fs.read", "fs.write", "fs.list", "fs.delete", "fs.stat", "fs.mkdir",
+            "fs.rename", "fs.copy", "fs.append", "fs.readBinary", "fs.writeBinary",
+            "bash", "terminal.run"
+        )
         const val MAX_INVOKE_ARGS_CHARS = 256 * 1024
         const val MAX_TERMINAL_TITLE_CHARS = 120
         const val MAX_SHARE_IMAGE_BYTES = 20L * 1024 * 1024
