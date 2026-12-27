@@ -144,7 +144,7 @@ TypeScript 页面可直接使用 SDK 的 `@jieapi/plugin-sdk/page` 入口：它�
 
 单次读取上限 512 KiB，写入上限 1 MiB，目录最多返回 500 条。本地模式下宿主只映射容器 rootfs、工作区与 `~/.aiverse`，App 自身的其它私有目录没有对应的容器路径，因此不可达。
 
-文件方法可在最后一个 `options` 参数中传入 `{contextKey}` 与可选 `channel`（`follow` 默认 / `local` 本地 PRoot / `remote` 当前 SSH 服务器，`remote` 需 App 处于远程模式）；上下文已经变化时请求返回 `STALE_CONTEXT`，用于拦截仍在排队的旧项目操作：
+文件方法的 `options` 参数可传入 `{contextKey}` 与可选 `channel`（`follow` 默认 / `local` 本地 PRoot / `remote` 当前 SSH 服务器，`remote` 需 App 处于远程模式；`fs.watch` 的 `options` 是第二个参数），但 `aicode.fs.rename` 与 `aicode.fs.copy` 当前只透传 `contextKey`（`copy` 另透传 `overwrite`），不转发 `channel`；上下文已经变化时请求返回 `STALE_CONTEXT`，用于拦截仍在排队的旧项目操作：
 
 ```js
 const ctx = await aicode.context();
@@ -183,7 +183,7 @@ const file = await aicode.fs.read(ctx.workspace + '/README.md', {contextKey: ctx
 | `aicode.chat.cancelMessage(sessionId, options?)` | `options.messageId` 取消指定排队消息，`options.all: true` 清空队列；返回 `{sessionId, cancelled}`；两者均未提供报 `PARAM_INVALID`，未匹配报 `MESSAGE_NOT_FOUND` |
 | `aicode.chat.editMessage(sessionId, messageId, text)` | `text` 非空且最多 32000 字符；优先修改排队消息（`queued: true`），否则修改已落库的用户消息（`queued: false`，不可编辑报 `MESSAGE_NOT_EDITABLE`，找不到报 `MESSAGE_NOT_FOUND`） |
 | `aicode.chat.sendFile(sessionId, path, options?)` | 读取并发送附件；`options.name` / `options.mimeType` / `options.text` 可选（未传 `text` 时使用宿主默认文件提示文案），`options.channel` 为 `follow` / `local` / `remote`（默认 `follow`），返回 `{sessionId, messageId, fileName, path, sizeBytes, accepted}`；文件不存在或不是文件报 `NOT_FOUND`，超过「发送文件大小上限」报 `TOO_LARGE` |
-| `aicode.chat.setDraft(text, options?)` | 把文本写入输入框；`options.sessionId` 缺省当前会话，`options.append` 为 true 时追加，`options.at: "cursor"` 在当前光标/选区处插入（有选区则替换选区，写完光标停在插入内容末尾）。需要聊天页存活 |
+| `aicode.chat.setDraft(text, options?)` | 把文本写入输入框；`options.sessionId` 缺省当前会话，`options.append` 为 true 时追加。当前页面封装不转发 `options.at: "cursor"`（仅进程侧 `host.chat.setDraft` 支持）。需要聊天页存活 |
 | `aicode.chat.stop(sessionId)` | 停止该会话正在运行的 AI 轮次 |
 | `aicode.chat.openSession(sessionId)` | 把聊天页切换到该会话 |
 | `aicode.chat.getSession(sessionId)` | 返回单个会话 |
@@ -199,7 +199,7 @@ const file = await aicode.fs.read(ctx.workspace + '/README.md', {contextKey: ctx
 
 会话与消息读取仅限当前工作区；跨工作区的会话 id 返回 `SESSION_FORBIDDEN`。`sendMessage` / `sendFile` / `setDraft` / `stop` / `openSession` / `deleteSession` 需要聊天页 ViewModel 存活（App 主界面存在时即满足），否则返回 `CHAT_UI_UNAVAILABLE`；请求队列已满时返回 `CHAT_BUSY`。常见错误码还包括 `PLUGIN_INACTIVE`、`WORKSPACE_UNAVAILABLE`、`SESSION_NOT_FOUND`、`MODE_UNSUPPORTED` 与 `PARAM_INVALID`。
 
-`sendMessage` 只表示请求已受理，不等待 AI 完成。`sendFile` 同样接受可选 `channel`（`follow` 默认跟随当前环境 / `local` 本地 / `remote` 当前 SSH 服务器），仅影响本次读取源文件；页面文件与终端方法通过 `aicode.call` 传 `channel` 时使用同一通道规则。插件可以监听页面的 `chat.run.finished` 事件、已有的 `agent.run.finished` hook（payload 含 `sessionId`），或调用 `waitForRun` / `listMessages`。消息对象包含 `id`、`role`、`content`、`timestamp`、`toolName`、`isError`、压缩标记、token 计数，以及可选的 `reasoning`（最多 8000 字符）、`toolCalls`（最多 50 条，单条参数最多 4000 字符）与 `attachments`（最多 20 条，不含宿主本地路径）。
+`sendMessage` 只表示请求已受理，不等待 AI 完成。`sendFile` 同样接受可选 `channel`（`follow` 默认跟随当前环境 / `local` 本地 / `remote` 当前 SSH 服务器），仅影响本次读取源文件；页面文件、终端方法与 `sendFile` 的 `options.channel` 使用同一通道规则（前述 `rename` / `copy` 例外）。插件可以监听页面的 `chat.run.finished` 事件、已有的 `agent.run.finished` hook（payload 含 `sessionId`），或调用 `waitForRun` / `listMessages`。消息对象包含 `id`、`role`、`content`、`timestamp`、`toolName`、`isError`、压缩标记、token 计数，以及可选的 `reasoning`（最多 8000 字符）、`toolCalls`（最多 50 条，单条参数最多 4000 字符）与 `attachments`（最多 20 条，不含宿主本地路径）。
 
 ```js
 const created = await aicode.chat.createSession({title: '插件快捷提问', mode: 'build'});
