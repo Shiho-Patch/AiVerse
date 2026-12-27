@@ -108,7 +108,7 @@ TypeScript SDK 负责消息收发；使用其他语言或自行接入协议时�
 | `host.fs.readBinary` | `{path}` | `{base64, size}`；单次最多 512 KiB |
 | `host.fs.writeBinary` | `{path, base64}` | Base64 写入；解码后最多 1 MiB |
 
-宿主文件接口的路径规则与[页面文件接口](/advanced/plugin/ui-pages#文件)相同，支持真实路径、`~` 和 `data://`。进程另有 `AICODE_DATA_DIR` 与 `AICODE_WORKSPACE` 环境变量；SSH 模式下，`host.fs.*` 默认操作远端路径，进程自身的文件操作仍发生在手机容器。`host.fs.*`、`host.bash`、`host.terminal.run` 与 `host.chat.sendFile` 可传可选 `channel`（`follow` 默认 / `local` 手机本地 / `remote` 当前 SSH 服务器，`remote` 需 App 处于远程模式）单次临时指定执行通道，不影响全局设置；不支持时返回 `CHANNEL_UNAVAILABLE`。
+宿主文件接口的路径规则与[页面文件接口](/advanced/plugin/ui-pages#文件)相同，支持真实路径、`~` 和 `data://`。进程另有 `AICODE_DATA_DIR` 与 `AICODE_WORKSPACE` 环境变量；SSH 模式下，`host.fs.*` 默认操作远端路径，进程自身的文件操作仍发生在手机容器。`host.fs.*`、`host.bash`、`host.terminal.run` 与 `host.chat.sendFile` 可传可选 `channel`（`follow` 默认 / `local` 手机本地 / `remote` 当前 SSH 服务器，`remote` 需 App 处于远程模式）单次临时指定执行通道，不影响全局设置；不支持时返回 `CHANNEL_UNAVAILABLE`。远程模式下 `local` 不绑定本地工作区，工作区根回退到本地容器 HOME。
 
 ### 命令与终端
 

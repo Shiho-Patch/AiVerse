@@ -163,7 +163,7 @@ const file = await aicode.fs.read(ctx.workspace + '/README.md', {contextKey: ctx
 | `aicode.terminal.write(tabId, text, options?)` | Writes input plus a newline; `options.appendNewline` defaults to true, text capped at 4000 characters |
 | `aicode.terminal.list()` | Lists tabs created by this plugin as `{tabId, title, command, state}` |
 
-`aicode.bash` fits short commands such as version checks and status queries and must not start resident processes or interactive programs. `options.channel` on file, watch, command and terminal methods (`follow` / `local` / `remote`) affects only that call without changing global execution mode; unsupported channels fail with `CHANNEL_UNAVAILABLE`. The terminal page initializes the command environment; before that, the exit code is `null` and the output contains a hint.
+`aicode.bash` fits short commands such as version checks and status queries and must not start resident processes or interactive programs. `options.channel` on file, watch, command and terminal methods (`follow` / `local` / `remote`) affects only that call without changing global execution mode; unsupported channels fail with `CHANNEL_UNAVAILABLE`. The terminal page initializes the command environment; before that, the exit code is `null` and the output contains a hint. In remote mode an explicit `local` binds no local workspace and falls back to the local container HOME as the workspace root.
 
 Terminal output polls by offset; the host keeps only the latest 128 KiB and sets `truncated` beyond that. Closing a page never stops a command; disabling or uninstalling the plugin closes every tab it created.
 

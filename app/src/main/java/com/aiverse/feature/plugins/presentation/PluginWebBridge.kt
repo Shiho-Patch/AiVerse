@@ -19,6 +19,7 @@ import com.aiverse.feature.plugins.overlay.AppForegroundMonitor
 import com.aiverse.feature.plugins.overlay.PluginOverlayException
 import com.aiverse.feature.plugins.runtime.PluginChatService
 import com.aiverse.feature.plugins.runtime.PluginEventBus
+import com.aiverse.feature.plugins.runtime.PluginExecutionChannelContext
 import com.aiverse.feature.plugins.runtime.PluginExecutionChannelResolver
 import com.aiverse.feature.plugins.runtime.PluginHttpService
 import com.aiverse.feature.plugins.runtime.PluginIntrospectionService
@@ -404,7 +405,7 @@ class PluginWebBridge(
         }
         if (method in CHANNEL_BOUND_METHODS) {
             return executionChannelResolver.withChannel(params["channel"]) { context ->
-                dispatchInternal(method, params, context.terminalProvider)
+                dispatchInternal(method, params, context)
             }
         }
         return dispatchInternal(method, params, null)
@@ -413,7 +414,7 @@ class PluginWebBridge(
     private suspend fun dispatchInternal(
         method: String,
         params: JsonObject,
-        channelTerminalProvider: TerminalSessionProvider?
+        channelContext: PluginExecutionChannelContext?
     ): JsonElement {
         return when (method) {
         "context" -> buildJsonObject {
@@ -540,7 +541,7 @@ class PluginWebBridge(
             fileSubscriptions.remove(PluginHostPaths.requireString(params, "subscriptionId"))
             buildJsonObject { put("ok", true) }
         }
-        "bash" -> bash(params)
+        "bash" -> bash(params, channelContext?.nativeWorkspacePath)
         "shizuku.exec" -> shizukuExec(params)
         "ssh.list" -> sshList()
         "ssh.exec" -> sshExec(params)
@@ -550,7 +551,7 @@ class PluginWebBridge(
         "overlay.postMessage" -> overlayPostMessage(params)
         "tip" -> tip(params)
         "plugin.invoke" -> invokePlugin(params)
-        "terminal.run" -> terminalRun(params, channelTerminalProvider)
+        "terminal.run" -> terminalRun(params, channelContext?.terminalProvider)
         "terminal.poll" -> terminalPoll(params)
         "terminal.stop" -> terminalStop(params)
         "terminal.close" -> terminalClose(params)
@@ -852,8 +853,8 @@ class PluginWebBridge(
         throw PluginHostException(e.code, e.message)
     }
 
-    /** 一次性 Shell 命令：在插件页面所属工作区执行，输出与退出码原样返回。 */
-    private suspend fun bash(params: JsonObject): JsonElement {
+    /** 一次性 Shell 命令：在本次调用执行通道的工作目录执行，输出与退出码原样返回。 */
+    private suspend fun bash(params: JsonObject, projectPath: String?): JsonElement {
         val command = PluginHostPaths.requireString(params, "command")
         if (command.isBlank()) throw PluginHostException("PARAM_INVALID", "empty command")
         if (command.length > PluginHostPaths.MAX_COMMAND_CHARS) {
@@ -862,7 +863,7 @@ class PluginWebBridge(
         val timeoutSeconds = (params["timeout"] as? JsonPrimitive)?.longOrNull
             ?: PluginHostPaths.DEFAULT_BASH_TIMEOUT_SECONDS
         val timeoutMs = timeoutSeconds.coerceIn(1L, PluginHostPaths.MAX_BASH_TIMEOUT_SECONDS) * 1000L
-        val result = commandEngine.runCommandSyncWithExit(command, workspacePath(), timeoutMs)
+        val result = commandEngine.runCommandSyncWithExit(command, projectPath, timeoutMs)
         return buildJsonObject {
             put("output", result.output)
             put("exitCode", result.exitCode)

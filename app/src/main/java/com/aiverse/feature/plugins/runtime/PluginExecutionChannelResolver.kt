@@ -12,6 +12,7 @@ import com.aiverse.feature.workspace.domain.PathHomeResolver
 import com.aiverse.feature.workspace.domain.model.Workspace
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.asContextElement
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -52,8 +53,10 @@ internal data class PluginExecutionChannelContext(
     val workspace: Workspace?,
     val homeRoot: String,
     val workspaceRoot: String,
-    val nativeWorkspacePath: String,
-    val terminalProvider: TerminalSessionProvider?
+    val nativeWorkspacePath: String?,
+    val terminalProvider: TerminalSessionProvider?,
+    /** 当前真实模式为远程、但本次调用显式指定 local：不绑定本地工作区，工作区根回退本地容器 HOME。 */
+    val localInRemoteMode: Boolean = false
 ) {
     val isRemote: Boolean get() = mode == ExecutionMode.REMOTE_SSH
 }
@@ -79,7 +82,8 @@ class PluginExecutionChannelResolver @Inject constructor(
     ): T {
         val context = resolve(value)
         val elements = executionModeHolder.overrideMode(context.mode) +
-            BackendExecutionContext.bind(workspace = context.workspace)
+            BackendExecutionContext.bind(workspace = context.workspace) +
+            currentContext.asContextElement(context)
         return withContext(elements) { block(context) }
     }
 
@@ -99,21 +103,24 @@ class PluginExecutionChannelResolver @Inject constructor(
                 ExecutionMode.REMOTE_SSH
             }
         }
-        val workspace: Workspace? = when {
-            targetMode == ExecutionMode.LOCAL_PROOT && activeMode == ExecutionMode.REMOTE_SSH ->
-                workspaceRepository.localWorkspaceForChannel()
-                    ?: throw PluginHostException("CHANNEL_UNAVAILABLE", "local workspace is unavailable")
-            else -> workspaceRepository.current.value
-        }
+        // 远程模式下显式 local：当前会话在远端，不能把不相关的本地工作区绑到 /root/workspace。
+        // 只切到本地容器 HOME 执行，不绑定任何工作区，也不因没有本地工作区报错。
+        val localInRemoteMode = requested == PluginExecutionChannel.LOCAL &&
+            activeMode == ExecutionMode.REMOTE_SSH
+        val workspace: Workspace? = if (localInRemoteMode) null else workspaceRepository.current.value
         val homeRoot = when (targetMode) {
             ExecutionMode.LOCAL_PROOT -> (homeResolver.containerHome ?: "/root").trimEnd('/')
             ExecutionMode.REMOTE_SSH -> (remoteSshConnection.remoteHome ?: "/root").trimEnd('/')
         }
-        val workspaceRoot = when (targetMode) {
-            ExecutionMode.LOCAL_PROOT -> "$homeRoot/workspace"
-            ExecutionMode.REMOTE_SSH -> workspace?.path ?: workspaceRepository.currentPath()
+        val workspaceRoot = when {
+            localInRemoteMode -> homeRoot
+            targetMode == ExecutionMode.LOCAL_PROOT -> "$homeRoot/workspace"
+            else -> workspace?.path ?: workspaceRepository.currentPath()
         }
-        val nativeWorkspacePath = workspace?.path ?: workspaceRepository.currentPath()
+        val nativeWorkspacePath = when {
+            localInRemoteMode -> null
+            else -> workspace?.path ?: workspaceRepository.currentPath()
+        }
         return PluginExecutionChannelContext(
             channel = requested,
             mode = targetMode,
@@ -121,7 +128,15 @@ class PluginExecutionChannelResolver @Inject constructor(
             homeRoot = homeRoot,
             workspaceRoot = workspaceRoot,
             nativeWorkspacePath = nativeWorkspacePath,
-            terminalProvider = terminalProviders.providerForMode(targetMode)
+            terminalProvider = terminalProviders.providerForMode(targetMode),
+            localInRemoteMode = localInRemoteMode
         )
+    }
+
+    internal companion object {
+        private val currentContext = ThreadLocal<PluginExecutionChannelContext>()
+
+        /** 当前协程若处于插件执行通道内，返回本次通道快照。 */
+        internal fun currentContext(): PluginExecutionChannelContext? = currentContext.get()
     }
 }

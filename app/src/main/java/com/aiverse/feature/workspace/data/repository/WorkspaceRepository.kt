@@ -720,20 +720,6 @@ class WorkspaceRepository @Inject constructor(
         return _current.value?.path ?: projectsRoot.absolutePath
     }
 
-    /**
-     * 供插件显式 local 通道在远程模式下解析本机工作区：优先使用本地模式保存的当前工作区，
-     * 其次任意可用本地工作区，都没有时创建默认目录。不修改当前 UI 工作区列表。
-     */
-    suspend fun localWorkspaceForChannel(): Workspace? = withContext(Dispatchers.IO) {
-        val savedName = context.workspaceDataStore.data.first()[currentNameKey]
-        val local = refreshLocalWorkspaces().filter { it.available }
-        local.firstOrNull { it.name == savedName }?.let { return@withContext it }
-        local.firstOrNull()?.let { return@withContext it }
-        val dir = File(projectsRoot, DEFAULT_WORKSPACE)
-        if (!dir.isDirectory && !dir.mkdirs()) return@withContext null
-        Workspace(name = DEFAULT_WORKSPACE, path = dir.absolutePath)
-    }
-
     /** 仅保留字母数字、下划线、连字符、点和空格，去掉路径分隔符等危险字符。 */
     private fun sanitize(raw: String): String =
         raw.trim()

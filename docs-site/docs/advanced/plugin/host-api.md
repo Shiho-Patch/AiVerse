@@ -10,7 +10,7 @@ description: "AiVerse 文档「进程侧 host.* 接口」：列出插件进程�
 
 ### 文件 `host.fs.*`（11）
 
-路径为当前执行环境的真实绝对路径：本地模式是容器内路径（与终端一致），SSH 模式是远端路径；`~` 展开到 home；裸相对路径挂到工作区根；`data://` 映射到插件自己的数据目录（卸载时清除）。单次读 ≤ 512 KiB，写 ≤ 1 MiB，列表最多 500 项，路径 ≤ 1024 字符，不能修改受保护的根目录。所有 `host.fs.*`、`host.bash`、`host.terminal.run` 与 `host.chat.sendFile` 都接受可选 `channel`（`follow` 默认跟随当前执行环境，`local` 固定手机本地，`remote` 固定当前 SSH 服务器并要求 App 处于远程模式）；显式通道只作用于本次调用，不修改全局执行模式，非法值报 `PARAM_INVALID`，当前模式不支持该通道报 `CHANNEL_UNAVAILABLE`。
+路径为当前执行环境的真实绝对路径：本地模式是容器内路径（与终端一致），SSH 模式是远端路径；`~` 展开到 home；裸相对路径挂到工作区根；`data://` 映射到插件自己的数据目录（卸载时清除）。单次读 ≤ 512 KiB，写 ≤ 1 MiB，列表最多 500 项，路径 ≤ 1024 字符，不能修改受保护的根目录。所有 `host.fs.*`、`host.bash`、`host.terminal.run` 与 `host.chat.sendFile` 都接受可选 `channel`（`follow` 默认跟随当前执行环境，`local` 固定手机本地，`remote` 固定当前 SSH 服务器并要求 App 处于远程模式）；显式通道只作用于本次调用，不修改全局执行模式，非法值报 `PARAM_INVALID`，当前模式不支持该通道报 `CHANNEL_UNAVAILABLE`；远程模式下显式 `local` 只切换到本地容器 HOME，不绑定任何本地工作区，工作区根回退到本地 HOME。
 
 | 方法 | 入参 | 返回 |
 | --- | --- | --- |

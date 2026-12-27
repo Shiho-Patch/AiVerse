@@ -93,11 +93,12 @@ class PluginPageEnvironment @Inject constructor(
      * 本地 `currentPath()` 是宿主路径，不能直接给插件。
      */
     fun workspaceRoot(): String =
-        if (modeHolder.currentMode() == ExecutionMode.REMOTE_SSH) {
-            workspaceRepository.currentPath()
-        } else {
-            homeResolver.home().trimEnd('/') + "/workspace"
-        }
+        PluginExecutionChannelResolver.currentContext()?.workspaceRoot
+            ?: if (modeHolder.currentMode() == ExecutionMode.REMOTE_SSH) {
+                workspaceRepository.currentPath()
+            } else {
+                homeResolver.home().trimEnd('/') + "/workspace"
+            }
 
     suspend fun validateWatch(
         paths: PluginHostPaths,

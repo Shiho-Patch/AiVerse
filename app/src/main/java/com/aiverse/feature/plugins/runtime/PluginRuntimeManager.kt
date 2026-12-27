@@ -474,7 +474,7 @@ class PluginRuntimeManager @Inject constructor(
     ): JsonElement {
         return if (method in CHANNEL_BOUND_METHODS) {
             executionChannelResolver.withChannel(params["channel"]) { context ->
-                hostRequestInternal(pluginId, runtime, method, params, context.terminalProvider)
+                hostRequestInternal(pluginId, runtime, method, params, context)
             }
         } else {
             hostRequestInternal(pluginId, runtime, method, params, null)
@@ -486,12 +486,12 @@ class PluginRuntimeManager @Inject constructor(
         runtime: PluginRuntime,
         method: String,
         params: JsonObject,
-        channelTerminalProvider: com.aiverse.feature.terminal.domain.TerminalSessionProvider?
+        channelContext: PluginExecutionChannelContext?
     ): JsonElement {
         val paths = PluginHostPaths(
             fileAccess = fileAccess,
             homeResolver = homeResolver,
-            workspaceRoot = ::workspaceRoot,
+            workspaceRoot = { channelContext?.workspaceRoot ?: workspaceRoot() },
             pluginId = pluginId
         )
         return when (method) {
@@ -538,7 +538,9 @@ class PluginRuntimeManager @Inject constructor(
                 )
             }
             "host.app.isForeground" -> JsonPrimitive(appForegroundMonitor.isForeground.value)
-            "host.bash" -> bash(params)
+            "host.bash" -> bash(params) {
+                if (channelContext != null) channelContext.nativeWorkspacePath else workspaceRepository.currentPath()
+            }
             "host.notify" -> notifier.notify(pluginId, params)
             "host.shizuku.exec" -> shizukuExec(pluginId, params)
             "host.ssh.list" -> sshList(pluginId)
@@ -548,7 +550,7 @@ class PluginRuntimeManager @Inject constructor(
             "host.overlay.postMessage" -> overlayPostMessage(pluginId, params)
             "host.overlay.update" -> overlayUpdate(pluginId, params)
             "host.tip" -> tip(pluginId, params)
-            "host.terminal.run" -> terminalRun(pluginId, params, channelTerminalProvider)
+            "host.terminal.run" -> terminalRun(pluginId, params, channelContext?.terminalProvider)
             "host.terminal.poll" -> terminalPoll(pluginId, params)
             "host.terminal.stop" -> terminalStop(pluginId, params, close = false)
             "host.terminal.close" -> terminalStop(pluginId, params, close = true)
@@ -774,7 +776,10 @@ class PluginRuntimeManager @Inject constructor(
         throw PluginProcessException(e.code, e.message.orEmpty())
     }
 
-    private suspend fun bash(params: JsonObject): JsonElement {
+    private suspend fun bash(
+        params: JsonObject,
+        projectPath: () -> String?
+    ): JsonElement {
         val command = PluginHostPaths.requireString(params, "command")
         if (command.isBlank()) throw PluginProcessException("PARAM_INVALID", "empty command")
         if (command.length > PluginHostPaths.MAX_COMMAND_CHARS) {
@@ -784,7 +789,7 @@ class PluginRuntimeManager @Inject constructor(
             ?: PluginHostPaths.DEFAULT_BASH_TIMEOUT_SECONDS
         val timeoutMs = timeoutSeconds.coerceIn(1L, PluginHostPaths.MAX_BASH_TIMEOUT_SECONDS) * 1000L
         // 插件路径不走 AI 工具链的限幅：输出原样返回，只在硬上限处截断。
-        val result = commandEngine.runCommandSyncUnbounded(command, workspaceRepository.currentPath(), timeoutMs)
+        val result = commandEngine.runCommandSyncUnbounded(command, projectPath(), timeoutMs)
         return buildJsonObject {
             put("output", result.output)
             put("exitCode", result.exitCode)
@@ -936,11 +941,12 @@ class PluginRuntimeManager @Inject constructor(
 
     /** 当前工作区在插件可见路径空间里的根：远程用远端绝对路径，本地用容器内 `$HOME/workspace`。 */
     private fun workspaceRoot(): String =
-        if (executionModeHolder.currentMode() == ExecutionMode.REMOTE_SSH) {
-            workspaceRepository.currentPath()
-        } else {
-            homeResolver.home().trimEnd('/') + "/workspace"
-        }
+        PluginExecutionChannelResolver.currentContext()?.workspaceRoot
+            ?: if (executionModeHolder.currentMode() == ExecutionMode.REMOTE_SSH) {
+                workspaceRepository.currentPath()
+            } else {
+                homeResolver.home().trimEnd('/') + "/workspace"
+            }
 
     private fun pruneIdle() {
         val now = System.currentTimeMillis()

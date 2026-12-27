@@ -163,7 +163,7 @@ const file = await aicode.fs.read(ctx.workspace + '/README.md', {contextKey: ctx
 | `aicode.terminal.write(tabId, text, options?)` | 向标签写入输入并回车；`options.appendNewline` 默认 true，文本上限 4000 字符 |
 | `aicode.terminal.list()` | 列出当前插件创建的标签 `{tabId, title, command, state}` |
 
-`aicode.bash` 适用于版本检测、状态查询等短命令，不应启动常驻进程或交互式程序。文件、监听、命令与终端的 `options.channel`（`follow` / `local` / `remote`）只影响本次调用，不改变全局执行模式；不支持的通道返回 `CHANNEL_UNAVAILABLE`。命令执行环境的初始化由终端页负责；未初始化时退出码为 `null`，输出中会包含引导提示。
+`aicode.bash` 适用于版本检测、状态查询等短命令，不应启动常驻进程或交互式程序。文件、监听、命令与终端的 `options.channel`（`follow` / `local` / `remote`）只影响本次调用，不改变全局执行模式；不支持的通道返回 `CHANNEL_UNAVAILABLE`。命令执行环境的初始化由终端页负责；未初始化时退出码为 `null`，输出中会包含引导提示。远程模式下显式 `local` 不绑定本地工作区，工作区根回退到本地容器 HOME。
 
 终端输出按偏移轮询；宿主仅保留最近 128 KiB，超出后 `truncated` 为 true。关闭页面不会停止命令；插件停用或卸载时，宿主将关闭其创建的全部标签。
 

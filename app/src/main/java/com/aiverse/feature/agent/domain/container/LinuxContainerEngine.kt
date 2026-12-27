@@ -120,9 +120,11 @@ class LinuxContainerEngine @Inject constructor(
 
     init {
         CoroutineScope(Dispatchers.IO).launch {
-            containerSettingsRepository.activeProfileIdFlow.collect { id ->
-                currentProfile = resolveProfile(id)
-            }
+            runCatching {
+                containerSettingsRepository.activeProfileIdFlow.collect { id ->
+                    currentProfile = resolveProfile(id)
+                }
+            }.onFailure { FileLogger.w(TAG, "收集 profile 变化失败", it) }
         }
     }
 
