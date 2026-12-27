@@ -101,6 +101,8 @@ The panel that pops up when you tap the workspace button lets you:
 -   **Add an external workspace** (local mode): use an existing directory on the device as a workspace. The first tap shows a risk confirmation dialog (the AI will read and write your real files directly), and you can check "Don't ask again". You can only choose folders from "Internal storage" or "SD card"; other file providers like cloud drives aren't supported.
 -   **Delete a workspace**: an internal workspace is deleted along with its files; an external workspace added via "Add external workspace" only has the association removed and **its directory contents are not deleted**.
 
+**Git worktrees**: in the workspace panel, tap the branch icon on the right of a workspace row → "Create Worktree", enter a worktree name and a branch name (leave the branch empty to use the worktree name). The app creates an independent checkout with Git worktree inside the original workspace (under `.worktrees/`). The worktree appears as a separate workspace in the panel (with a branch icon), where you can start new sessions, switch branches, and commit; it shares the same Git repository with the original workspace, and files, terminals, and the AI in the original workspace can also reach it through `.worktrees/<name>`. Deleting a worktree removes the worktree directory and its chats, while keeping the branch. Creating a worktree requires the workspace itself to be the Git repository root; local mode requires the container to be initialized, remote mode requires an active SSH connection, and external workspaces are not supported yet.
+
 A workspace is the project root the AI operates in, and the AI's code reads/writes and command execution are confined to the current workspace.
 
 ## Slash Commands

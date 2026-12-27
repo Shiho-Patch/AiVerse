@@ -47,6 +47,9 @@ class WorkspacePathMapper @Inject constructor(
         /** AI 配置目录在容器内的路径，绑定到宿主 [ContainerInstaller.aiverseDir]（独立于 rootfs）。 */
         const val AIVERSE_ROOT = "/root/.aiverse"
 
+        /** 本地所有工作区根目录在容器内的固定路径，绑定到宿主 [ContainerInstaller.projectsDir]。 */
+        const val PROJECTS_ROOT = "/root/projects"
+
         /**
          * 文件树「+」添加的本机文件夹在路径空间中的虚拟根。
          *
@@ -152,6 +155,9 @@ class WorkspacePathMapper @Inject constructor(
     /** AI 配置目录在宿主上的根（容器内 `/root/.aiverse` 即此目录，独立于 rootfs）。 */
     private fun aiverseRoot(): File = containerInstaller.aiverseDir
 
+    /** 本地内部工作区根（容器内 `/root/projects` 即此目录），含各工作区与其下的 git 工作树。 */
+    private fun projectsRoot(): File = containerInstaller.projectsDir
+
     /**
      * 把 AI 提供的路径解析为宿主真实文件。兼容以下写法：
      * - 容器绝对路径 `~/workspace[/…]`（或展开后的 `$HOME/workspace[/…]`）→ 映射到宿主工作区；
@@ -171,6 +177,8 @@ class WorkspacePathMapper @Inject constructor(
             p.startsWith("$wsRoot/") -> File(root, p.removePrefix("$wsRoot/"))
             p == AIVERSE_ROOT || p == "$AIVERSE_ROOT/" -> aiverseRoot()
             p.startsWith("$AIVERSE_ROOT/") -> File(aiverseRoot(), p.removePrefix("$AIVERSE_ROOT/"))
+            p == PROJECTS_ROOT || p == "$PROJECTS_ROOT/" -> projectsRoot()
+            p.startsWith("$PROJECTS_ROOT/") -> File(projectsRoot(), p.removePrefix("$PROJECTS_ROOT/"))
             else -> mountedHostFile(p)
                 ?: if (p.startsWith("/")) File(rootfsRoot(), p.removePrefix("/")) else File(root, p)
         }
@@ -225,6 +233,7 @@ class WorkspacePathMapper @Inject constructor(
      */
     fun toContainerPath(hostPath: String): String {
         val rootPath = hostRoot().absolutePath.replace('\\', '/')
+        val projectsPath = projectsRoot().absolutePath.replace('\\', '/')
         val aiversePath = aiverseRoot().absolutePath.replace('\\', '/')
         val rootfsPath = rootfsRoot().absolutePath.replace('\\', '/')
         val abs = File(hostPath).absolutePath.replace('\\', '/')
@@ -237,6 +246,8 @@ class WorkspacePathMapper @Inject constructor(
             raw == resolvedWs || abs == resolvedWs -> CONTAINER_ROOT
             raw.startsWith("$resolvedWs/") -> CONTAINER_ROOT + "/" + raw.removePrefix("$resolvedWs/")
             abs.startsWith("$resolvedWs/") -> CONTAINER_ROOT + "/" + abs.removePrefix("$resolvedWs/")
+            abs == projectsPath -> PROJECTS_ROOT
+            abs.startsWith("$projectsPath/") -> PROJECTS_ROOT + "/" + abs.removePrefix("$projectsPath/")
             abs == aiversePath -> AIVERSE_ROOT
             abs.startsWith("$aiversePath/") -> AIVERSE_ROOT + "/" + abs.removePrefix("$aiversePath/")
             abs == rootfsPath -> "/"
