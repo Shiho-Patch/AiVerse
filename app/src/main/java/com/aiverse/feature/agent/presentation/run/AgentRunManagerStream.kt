@@ -123,11 +123,17 @@ import javax.inject.Singleton
         when (request) {
             is AgentChatRequest.Send -> {
                 if (sessionUseCase.getSessionById(request.sessionId) == null) return
-                enqueueAgentRequest(
-                    request = request.text,
-                    projectRoot = request.workspacePath,
-                    targetSessionId = request.sessionId
-                )
+                if (request.interject) {
+                    interjectMessage(request)
+                } else {
+                    enqueueAgentRequest(
+                        request = request.text,
+                        projectRoot = request.workspacePath,
+                        inputAttachments = request.attachments,
+                        targetSessionId = request.sessionId,
+                        messageId = request.messageId
+                    )
+                }
             }
             is AgentChatRequest.Stop -> stopAgentSession(request.sessionId)
             is AgentChatRequest.Select,
@@ -148,7 +154,8 @@ import javax.inject.Singleton
         isAutoTrigger: Boolean = false,
         persistUserMessage: Boolean = true,
         skipTitleUpdate: Boolean = false,
-        notificationSeqs: List<Long> = emptyList()
+        notificationSeqs: List<Long> = emptyList(),
+        messageId: String? = null
     ): Job? {
         val sessionId = targetSessionId ?: return null
         val runToken = Any()
@@ -213,7 +220,7 @@ import javax.inject.Singleton
             )
             val isFirst = history.isEmpty()
 
-            val userMsgId = UUID.randomUUID().toString()
+            val userMsgId = messageId ?: UUID.randomUUID().toString()
             if (!persistUserMessage) {
                 // 目标续跑等内部轮次：不落库、不建检查点。
             } else if (!isAutoTrigger) {

@@ -15,6 +15,7 @@ import java.util.ArrayDeque
 import java.util.concurrent.CopyOnWriteArraySet
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.aiverse.core.util.FileLogger
 
 /**
  * 在「容器内路径」与「宿主真实路径」之间互转，让 AI 只看到 / 只使用容器路径。
@@ -123,9 +124,11 @@ class WorkspacePathMapper @Inject constructor(
 
     init {
         CoroutineScope(Dispatchers.IO).launch {
-            containerSettingsRepository.activeProfileIdFlow.collect { id ->
-                currentProfile = resolveProfile(id)
-            }
+            runCatching {
+                containerSettingsRepository.activeProfileIdFlow.collect { id ->
+                    currentProfile = resolveProfile(id)
+                }
+            }.onFailure { FileLogger.w("WorkspacePathMapper", "收集 profile 变化失败", it) }
         }
     }
 

@@ -4,7 +4,7 @@ description: "AiVerse 文档「页面桥与槽位入口」：插件页面（槽�
 
 # 页面桥与槽位入口
 
-## 页面桥（宿主 100 个分支）
+## 页面桥（宿主 104 个分支）
 
 插件页面（槽位 `page`、`workspaceTools.pageFile`、`configPage`、overlay `page`）由宿主 WebView 加载，资源只经虚拟域提供：
 
@@ -114,7 +114,7 @@ main {
 | `aicode.terminal` | `run`、`poll`、`write`、`stop`、`close`、`list` |
 | `aicode.shizuku` | `exec(command, options)` |
 | `aicode.ssh` | `list()`、`exec(options)` |
-| `aicode.chat` | `listSessions`、`createSession`、`listMessages`、`sendMessage`、`setDraft`、`stop`、`openSession`、`getSession`、`renameSession`、`pinSession`、`deleteSession`、`getRunState`、`waitForRun`、`listApprovals`、`resolveToolApproval`、`resolveQuestion`、`resolvePlanApproval` |
+| `aicode.chat` | `listSessions`、`createSession`、`listMessages`、`sendMessage`、`listQueuedMessages`、`cancelMessage`、`editMessage`、`sendFile`、`setDraft`、`stop`、`openSession`、`getSession`、`renameSession`、`pinSession`、`deleteSession`、`getRunState`、`waitForRun`、`listApprovals`、`resolveToolApproval`、`resolveQuestion`、`resolvePlanApproval` |
 | `aicode.model` | `listProviders`、`listModels`、`create`、`close`、`start`、`read`、`cancel`，另有页面专属便捷方法 `stream` |
 | `aicode.providers` | `register`、`unregister`、`setBaseUrl`、`listModels`、`addModel`、`deleteModel`、`setModelContext`、`setApiKey` |
 | `aicode.sessionSource` | `setMessages`、`pushEvent` |
@@ -141,7 +141,7 @@ main {
 
 - 运行状态：`chat.run.started` / `chat.run.finished`；
 - 页面生命周期：`ui.lifecycle`；
-- 只读观察事件：`app.foreground.changed`、`workspace.changed`、`chat.session.created`、`chat.session.selected`、`chat.session.deleted`、`chat.session.rewound`、`chat.model.changed`、`chat.mode.changed`、`chat.reasoning_effort.changed`、`chat.messages.changed`、`chat.message.edited`、`chat.messages.deleted`、`chat.approval.changed`。
+- 只读观察事件：`app.foreground.changed`、`workspace.changed`、`chat.session.created`、`chat.session.selected`、`chat.session.deleted`、`chat.session.rewound`、`chat.model.changed`、`chat.mode.changed`、`chat.reasoning_effort.changed`、`chat.messages.changed`、`chat.queue.changed`、`chat.message.edited`、`chat.messages.deleted`、`chat.approval.changed`。
 
 观察事件与同名的进程侧 `observe` Hook 共用 payload（见 [Hooks](./hooks#只读观察事件)）；`provider.model.added` / `provider.model.removed` 只派发给所属插件进程 Hook，不会推送给页面。宿主只把事件投递给当前可见且属于当前工作区的页面（`app.foreground.changed` 不受工作区限制）。页面隐藏或工作区不匹配时事件会被丢弃、不排队，恢复显示后应重新读取当前状态。返回取消订阅函数。
 

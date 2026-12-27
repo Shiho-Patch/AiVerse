@@ -2042,6 +2042,9 @@ fun AppNavigation(
                         }
                         onboardingCoordinator.nextStep()
                     }
+                    OnboardingStep.AUTO_MODE -> {
+                        onboardingCoordinator.nextStep()
+                    }
                     OnboardingStep.SEND_MESSAGE -> {
                         onboardingCoordinator.complete()
                     }
@@ -2100,6 +2103,9 @@ fun AppNavigation(
                         if (current != null && current.models.isNotEmpty()) {
                             agentViewModel.setSessionProviderModel(current.id, current.effectiveModel.ifEmpty { current.models.firstOrNull().orEmpty() })
                         }
+                        onboardingCoordinator.nextStep()
+                    }
+                    OnboardingStep.AUTO_MODE -> {
                         onboardingCoordinator.nextStep()
                     }
                     OnboardingStep.SEND_MESSAGE -> {

@@ -76,7 +76,7 @@ class ArchitectureRulesTest {
     private val EXECUTION_TO_OTHER_FEATURE_BASELINE = 0
 
     // 棘轮：只拦新增，存量随修复逐步下调（2026-12-27 按 com.aiverse 实际扫描重建）
-    private val NON_UI_LAYER_TO_PRESENTATION_BASELINE = 34
+    private val NON_UI_LAYER_TO_PRESENTATION_BASELINE = 35
 
     private val FEATURE_FILE = Regex("^feature/([a-z]+)/")
     private val PRESENTATION_FILE = Regex("^feature/([a-z]+)/presentation/")

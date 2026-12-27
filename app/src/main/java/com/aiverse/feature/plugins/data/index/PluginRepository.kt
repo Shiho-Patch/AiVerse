@@ -8,7 +8,9 @@ import java.net.URI
 internal data class RepositoryAssetCandidate(
     val name: String,
     val url: String,
-    val size: Long
+    val size: Long,
+    /** 该资产所在 Release 是否标记为预发布；没有正式资产时才回退到预发布版。 */
+    val prerelease: Boolean = false
 )
 
 /**
@@ -49,10 +51,17 @@ internal fun parseGitHubRepository(repository: String): Pair<String, String>? {
     val uri = runCatching { URI(normalized) }.getOrNull() ?: return null
     if (!uri.scheme.equals("https", ignoreCase = true)) return null
     if (!uri.host.equals("github.com", ignoreCase = true)) return null
-    val segments = uri.path.trim('/').split('/')
+    if (uri.userInfo != null || (uri.port != -1 && uri.port != 443) ||
+        uri.rawQuery != null || uri.rawFragment != null
+    ) return null
+    val segments = uri.path.orEmpty().trim('/').split('/')
     if (segments.size != 2 || segments.any { it.isBlank() }) return null
-    if (segments.any { !it.matches(Regex("^[A-Za-z0-9_.-]+$")) }) return null
-    return segments[0] to segments[1].removeSuffix(".git")
+    val owner = segments[0]
+    val repo = segments[1].removeSuffix(".git")
+    if (!owner.matches(Regex("[A-Za-z0-9-]+")) ||
+        !repo.matches(Regex("[A-Za-z0-9_.-]+")) || repo == "." || repo == ".."
+    ) return null
+    return owner to repo
 }
 
 /** 展示仓库名时只保留 `owner/repo`，其他地址原样返回。 */
@@ -87,7 +96,7 @@ internal fun pickRepositoryPluginAssets(
     }
         .groupBy { it.second.first }
         .map { (id, entries) ->
-            val stable = entries.filter { it.second.second.preRelease.isEmpty() }
+            val stable = entries.filter { !it.first.prerelease && it.second.second.preRelease.isEmpty() }
             val (candidate, idAndVersion) = (stable.ifEmpty { entries }).maxByOrNull { it.second.second }!!
             val version = idAndVersion.second
             PluginReleaseAsset(

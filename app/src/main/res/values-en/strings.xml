@@ -3317,6 +3317,8 @@
     <string name="onboarding_open_model_picker_desc">Back on home, tap the model icon next to the input box to open the selection panel.</string>
     <string name="onboarding_choose_model_in_sheet_title">Choose Model</string>
     <string name="onboarding_choose_model_in_sheet_desc">Tap the model you just added to set it for your chat session.</string>
+    <string name="onboarding_auto_mode_title">About AUTO Mode</string>
+    <string name="onboarding_auto_mode_desc">Tap the mode button below the input box to switch between BUILD, PLAN, and AUTO. AUTO automatically allows most tool permissions, while safeguards still apply to some high-risk actions.</string>
     <string name="onboarding_send_message_title">Start Chatting</string>
     <string name="onboarding_send_message_desc">Model ready. Type your coding tasks or questions here to start collaborating with the AI assistant.</string>
 
@@ -4198,4 +4200,5 @@ Use `/goal pause`, `/goal resume`, or `/goal clear` anytime.</string>
     <string name="plugin_theme_dev_unsupported">Theme packs do not support developer sideloading. Import the pack as a ZIP instead.</string>
     <string name="plugins_error_dev_dependencies_missing">Project dependencies are not installed. Open the project directory in the terminal and run: %1$s</string>
     <string name="plugins_error_dev_build_failed">Automatic build failed. See the full output in the \'Building dev plugin\' terminal tab: %1$s</string>
+    <string name="plugin_chat_received_file">Received file: %1$s (%2$s)</string>
 </resources>

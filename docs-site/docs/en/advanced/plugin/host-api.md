@@ -1,16 +1,16 @@
 ---
-description: "AiVerse Docs — Process-side host.* API: reference for the 106 host methods available to plugin processes, covering files, terminal, sessions, network, notifications and error codes."
+description: "AiVerse Docs — Process-side host.* API: reference for the 110 host methods available to plugin processes, covering files, terminal, sessions, network, notifications and error codes."
 ---
 
 # Process-side host.* API
 
-## Process-side host.* methods (106)
+## Process-side host.* methods (110)
 
 The process calls `{"jsonrpc":"2.0","id":"...","method":"host.xxx","params":{...}}`; the host replies with `result` or `error` (`error.code` is a stable code such as `PARAM_MISSING`, `PATH_DENIED`, `TOO_LARGE`, `PLUGIN_INACTIVE`). Method names correspond one-to-one with the SDK `HostMethodMap`, verified by `scripts/check-host-methods.mjs`.
 
 ### Files `host.fs.*` (11)
 
-Paths are real absolute paths of the current execution environment: container paths in local mode (same as in the terminal), remote paths in SSH mode; `~` expands to home; bare relative paths attach to the workspace root; `data://` maps to the plugin's own data directory (cleared on uninstall). Per call: read ≤ 512 KiB, write ≤ 1 MiB, list ≤ 500 entries, path ≤ 1024 characters, protected roots cannot be modified.
+Paths are real absolute paths of the current execution environment: container paths in local mode (same as in the terminal), remote paths in SSH mode; `~` expands to home; bare relative paths attach to the workspace root; `data://` maps to the plugin's own data directory (cleared on uninstall). Per call: read ≤ 512 KiB, write ≤ 1 MiB, list ≤ 500 entries, path ≤ 1024 characters, protected roots cannot be modified. Every `host.fs.*`, `host.bash`, `host.terminal.run` and `host.chat.sendFile` accepts an optional `channel` (`follow` default, following the current environment; `local` fixed to the phone's local backend; `remote` fixed to the current SSH server and requires remote mode). An explicit channel affects only that call and never changes the global execution mode; invalid values fail with `PARAM_INVALID`, and an unavailable channel fails with `CHANNEL_UNAVAILABLE`. In remote mode an explicit `local` switches only to the local container HOME without binding a local workspace, and the workspace root falls back to the local HOME.
 
 | Method | Params | Returns |
 | --- | --- | --- |
@@ -30,8 +30,8 @@ Paths are real absolute paths of the current execution environment: container pa
 
 | Method | Params | Returns / notes |
 | --- | --- | --- |
-| `host.bash` | `command` (≤ 4000 chars), `timeout` (seconds, default 30, max 300) | `{ output, exitCode, truncated }`; one-shot command in the current workspace |
-| `host.terminal.run` | `command`, `title` (≤ 120) | `{ tabId, state }`; new tab in the shared terminal, survives page close |
+| `host.bash` | `command` (≤ 4000 chars), `timeout` (seconds, default 30, max 300), `channel?` | `{ output, exitCode, truncated }`; one-shot command in the workspace |
+| `host.terminal.run` | `command`, `title` (≤ 120), `channel?` | `{ tabId, state }`; new tab in the shared terminal, survives page close; the tab stays bound to the channel that created it |
 | `host.terminal.poll` | `tabId`, `offset` | `{ output, offset, state, exitCode?, truncated }`; `state` is `running` / `finished` / `cancelled`, and the real `exitCode` is returned once the command finishes |
 | `host.terminal.write` | `tabId`, `text`, `appendNewline` (default true) | `{ ok }` |
 | `host.terminal.stop` | `tabId` | sends Ctrl-C; closes the tab if it does not exit within 2 seconds |
@@ -56,16 +56,20 @@ Paths are real absolute paths of the current execution environment: container pa
 
 `host.ports.forward` maps a server-side `host:port` to `127.0.0.1:localPort` on the phone; repeating `forward` for the same plugin and `host:port` reuses the existing mapping. `localPort` is a preference: when omitted or occupied, the host assigns the port and the returned value is authoritative. All mappings of a plugin are released when its process exits.
 
-### Chat and sessions `host.chat.*` (18)
+### Chat and sessions `host.chat.*` (22)
 
 All scoped to the current workspace.
 
 | Method | Params | Returns |
 | --- | --- | --- |
 | `host.chat.listSessions` | `includeSubagents?` (default false), `limit?` (default 50, range 1–200) | `{ sessions: [...] }` |
-| `host.chat.createSession` | `title?`, `mode?` (only `build` / `plan`; `auto` fails with `MODE_UNSUPPORTED`) | `{ session }` |
+| `host.chat.createSession` | `title?`, `mode?` (`build` / `plan` / `auto`) | `{ session }` |
 | `host.chat.listMessages` | `sessionId`, `limit?` (default 50, range 1–200), `before` / `after` (timestamps, mutually exclusive) | `{ sessionId, messages, hasMore }`; total listed text over 1,000,000 chars is truncated and sets `hasMore: true` |
-| `host.chat.sendMessage` | `sessionId`, `text` | `{ sessionId, accepted }`; actually sends a conversational turn |
+| `host.chat.sendMessage` | `sessionId`, `text`, `interject?` | `{ sessionId, messageId, accepted }`; with `interject: true`, an interjection is delivered on a busy session instead of queueing; otherwise it waits in the queue and can be inspected with `listQueuedMessages` |
+| `host.chat.listQueuedMessages` | `sessionId` | `{ sessionId, messages: [{ messageId, text, createdAt, position }] }` |
+| `host.chat.cancelMessage` | `sessionId`, `messageId?` or `all?` | `{ sessionId, cancelled }`; `cancelled` is the number of removed queued messages; specifying an unmatched `messageId` fails with `MESSAGE_NOT_FOUND` |
+| `host.chat.editMessage` | `sessionId`, `messageId`, `text` | `{ sessionId, messageId, queued, ok }`; edits a queued message (`queued: true`), otherwise edits a persisted user message (`queued: false`; only USER role is allowed, else `MESSAGE_NOT_EDITABLE`) |
+| `host.chat.sendFile` | `sessionId`, `path`, `name?`, `mimeType?`, `text?`, `channel?` | `{ sessionId, messageId, fileName, path, sizeBytes, accepted }`; reads the source file from the given channel and sends it as an attachment |
 | `host.chat.setDraft` | `sessionId?`, `text`, `append` (default false), `at?` (`"cursor"` inserts at the current cursor/selection, replaces the selection if any, cursor stops after the inserted text) | `{ sessionId?, accepted }` |
 | `host.chat.stop` | `sessionId` | `{ sessionId, accepted }` |
 | `host.chat.openSession` | `sessionId` | `{ sessionId, accepted }`; navigates to the session |
@@ -74,7 +78,7 @@ All scoped to the current workspace.
 | `host.chat.renameSession` | `sessionId`, `title` | `{ ok, session }` |
 | `host.chat.pinSession` | `sessionId`, `pinned` | `{ ok, session }` |
 | `host.chat.deleteSession` | `sessionId` | `{ sessionId, accepted }` |
-| `host.chat.getRunState` | `sessionId` | `{ sessionId, run }` |
+| `host.chat.getRunState` | `sessionId` | `{ sessionId, run, queuedCount }`; `queuedCount` is the number of pending queued messages |
 | `host.chat.waitForRun` | `sessionId`, `timeoutMs?` (default 120000, range 1000–600000) | `{ sessionId, timedOut, run }` |
 | `host.chat.listApprovals` | `sessionId` | `{ sessionId, tool, question, plan }`, `null` when absent |
 | `host.chat.resolveToolApproval` | `sessionId`, `requestId`, `choice` (`once` / `allow` / `always` / `reject` / `deny`) | `{ ok }`; `always` on a non-rememberable request fails with `NOT_REMEMBERABLE` |

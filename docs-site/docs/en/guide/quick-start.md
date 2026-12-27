@@ -85,12 +85,12 @@ Go to "Settings → Runtime → Container & Images". Two choices:
 - **Remote SSH**: use a remote server as the execution backend (see [Remote SSH Mode](https://www.aivapp.cn/en/guide/remote-ssh)).
 
 ::: tip Open the terminal once first
-The first-time container preparation (extracting the system, installing base tools) only triggers when you enter the **terminal page**. So go to the terminal from the title bar once, complete the initialization menu when prompted, and only then can the AI execute commands reliably.
+The first-time container preparation (extracting the system, installing base tools) only triggers when you enter the **terminal page**. The app prepares the current execution environment automatically; keep the page open and wait for setup to finish, and only then can the AI execute commands reliably.
 :::
 
 ## 6. Start a Conversation
 
-Type in the input box and hit send. The mode button on the left of the input box switches between BUILD, PLAN, AUTO and EXPERT — see [Four Modes](https://www.aivapp.cn/en/guide/modes) for the differences.
+Type in the input box and hit send. The mode button on the left of the input box switches between BUILD, PLAN, AUTO and EXPERT — see [Four Modes](https://www.aivapp.cn/en/guide/modes) for the differences. To automatically allow most tool permissions, switch to AUTO with the same mode button; for first-time use, confirm the current workspace and execution environment first.
 
 ## Useful Tips
 
