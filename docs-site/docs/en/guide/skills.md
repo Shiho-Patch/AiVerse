@@ -23,7 +23,9 @@ The list of skills available to the AI is generated at the start of a conversati
 
 ## List Page
 
-Skills are shown in two collapsible groups, "Current Project / Global"; tap a group title to expand or collapse it.
+At the top of the page there is always a "**Default skill install scope**" row (shown even when there are no skills yet), displaying "Project" or "Global"; tap it to open a single-choice dialog. It decides the default scope when you ask the AI to install a skill without specifying one: **Project** (default) installs to the current workspace's `.aiverse/skills/<name>/`, visible only in this project; **Global** installs to `~/.aiverse/skills/<name>/`, shared across all projects. This setting only affects the AI's default when installing a skill; it does not change the "Global" default when you tap "＋" to add a skill manually in the App, nor does it move existing skills. The current value is exposed to the AI as the system prompt variable <span v-pre>`{{AIVERSE_SKILL_DEFAULT_SCOPE}}`</span>.
+
+Below that, skills are shown in two collapsible groups, "Current Project / Global"; tap a group title to expand or collapse it.
 
 Each row is one skill: icon, name, and description summary, with a colored badge to the right of the name showing whether it is enabled or disabled. Tap a row to open its details; swipe left to reveal the delete button, which pops up a confirmation dialog — it removes the skill directory directly and is **irreversible**.
 
@@ -125,3 +127,5 @@ file_whitelist: ["~/workspace/demo", "/root/workspace/shared/out"]
 ## AI Managing Skills (manageSkill)
 
 Besides managing manually in the App, the AI can also manage skills directly in a conversation using the `manageSkill` tool: `list` to list, `create` to create, `edit` to edit, `delete` to delete, and `disable` to disable/enable. The parameters match creating/editing in the App (`name`, `new_name`, `description`, `body`, `scope`), and renaming only changes the `name` in `SKILL.md` without changing the directory name. Changes take effect in the next conversation (the available skills list is cached per conversation), consistent with "Enabling and Disabling" above.
+
+When you ask the AI in a conversation to "install this skill" without mentioning a scope, it follows the "Default skill install scope" in the system prompt to choose the target directory (Project by default; only installs globally when you explicitly ask for it). To change this default permanently, switch it at the top of the Skills page.

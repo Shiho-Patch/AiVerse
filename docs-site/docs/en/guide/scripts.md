@@ -43,6 +43,16 @@ Open "**Settings → Plugins**":
 | Search field | Shown once there are 3 or more installed plugins; filters by name; the store page has its own search |
 | Long-press in the installed list | Enters multi-select: batch uninstall, batch share, batch export |
 
+## Built-in capabilities (Memory / Read Aloud / Scheduled Tasks)
+
+At the very top of the "Installed" list three built-in capability rows are always shown: "**Memory**", "**Read Aloud**", and "**Scheduled Tasks**". They are not zip plugins, only master switches for built-in features:
+
+- Each row has only an on/off switch and a one-line description: no version, author, or detail arrow, no swipe-to-uninstall, and tapping does not open details. When turned off the row stays and can be turned on again at any time.
+- **Memory off**: the Memory entry in Settings is hidden, the AI no longer reads or writes memory, and stored memories are kept.
+- **Read Aloud off**: the Read Aloud entry in Settings and the read-aloud button on messages are hidden.
+- **Scheduled Tasks off**: the Scheduled Tasks entry in Settings is hidden, stored tasks stop firing but are kept, and the `/schedule` command no longer appears.
+- These switches only control built-in capabilities; they do not create plugin directories and are not removed by plugin updates or uninstalls.
+
 ## Four ways to install
 
 ### Option 1: from a zip

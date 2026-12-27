@@ -56,6 +56,8 @@ Once the scheduled tasks plugin is turned off, `/schedule` no longer shows up in
 
 "Settings → Scheduled Tasks" gives a visual list: create, enable/disable, delete, open task details and execution history — no commands needed.
 
+Turning off the built-in "Scheduled Tasks" row at the top of "Settings → Plugins → Installed" hides the Scheduled Tasks entry in Settings and stops stored tasks from firing while keeping them; turn it on again to restore.
+
 ## How execution works
 
 - Due tasks are picked up by a background worker that polls periodically; **scheduling starts as soon as the app launches**, nothing to trigger manually
