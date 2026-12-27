@@ -108,7 +108,7 @@ TypeScript SDK 负责消息收发；使用其他语言或自行接入协议时�
 | `host.fs.readBinary` | `{path}` | `{base64, size}`；单次最多 512 KiB |
 | `host.fs.writeBinary` | `{path, base64}` | Base64 写入；解码后最多 1 MiB |
 
-宿主文件接口的路径规则与[页面文件接口](/advanced/plugin/ui-pages#文件)相同，支持真实路径、`~` 和 `data://`。进程另有 `AICODE_DATA_DIR` 与 `AICODE_WORKSPACE` 环境变量；SSH 模式下，`host.fs.*` 默认操作远端路径，进程自身的文件操作仍发生在手机容器。`host.fs.*`、`host.bash`、`host.terminal.run` 与 `host.chat.sendFile` 可传可选 `channel`（`follow` 默认 / `local` 手机本地 / `remote` 当前 SSH 服务器，`remote` 需 App 处于远程模式）单次临时指定执行通道，不影响全局设置；不支持时返回 `CHANNEL_UNAVAILABLE`。远程模式下 `local` 不绑定本地工作区，工作区根回退到本地容器 HOME。
+宿主文件接口的路径规则与[页面文件接口](/advanced/plugin/ui-pages#文件)相同，支持真实路径、`~` 和 `data://`。进程另有 `AICODE_DATA_DIR` 与 `AICODE_WORKSPACE` 环境变量；SSH 模式下，`host.fs.*` 默认操作远端路径，进程自身的文件操作仍发生在手机容器。`host.fs.*`、`host.bash`、`host.terminal.run` 与 `host.chat.sendFile` 可传可选 `channel`（`follow` 默认 / `local` 手机本地 / `remote` 当前 SSH 服务器，`remote` 需 App 处于远程模式）单次临时指定执行通道，不影响全局设置；非法值返回 `PARAM_INVALID`，当前模式不支持时返回 `CHANNEL_UNAVAILABLE`。远程模式下 `local` 不绑定本地工作区，工作区根回退到本地容器 HOME。
 
 ### 命令与终端
 
@@ -131,11 +131,11 @@ TypeScript SDK 负责消息收发；使用其他语言或自行接入协议时�
 | `host.chat.listSessions` | `{includeSubagents?, limit?}` | `{sessions}`；仅当前工作区，`limit` 默认 50、上限 200 |
 | `host.chat.createSession` | `{title?, mode?}` | `{session}`；`mode` 支持 `build` / `plan` / `auto` |
 | `host.chat.listMessages` | `{sessionId, limit?, before?, after?}` | `{sessionId, messages, hasMore}`；`before` / `after` 互斥 |
-| `host.chat.sendMessage` | `{sessionId, text, interject?}` | `{sessionId, messageId, accepted}`；启动普通 AI 轮次或入队，需要聊天页存活；`interject: true` 在忙碌会话中作为用户插话搭车送达 |
+| `host.chat.sendMessage` | `{sessionId, text, interject?}` | `{sessionId, messageId, accepted}`；`text` 非空且最长 32000 字符；会话空闲时启动普通 AI 轮次，忙碌时入队，需要聊天页存活；`interject: true` 时忙碌会话改为用户插话搭车送达 |
 | `host.chat.listQueuedMessages` | `{sessionId}` | `{sessionId, messages: [{messageId, text, createdAt, position}]}`；查看当前待执行队列 |
 | `host.chat.cancelMessage` | `{sessionId, messageId?}` 或 `{sessionId, all: true}` | `{sessionId, cancelled}`；`cancelled` 为取消数量，指定 `messageId` 未找到排队消息返回 `MESSAGE_NOT_FOUND` |
-| `host.chat.editMessage` | `{sessionId, messageId, text}` | `{sessionId, messageId, queued, ok}`；改排队消息（`queued: true`）或已落库用户消息（`queued: false`，不可编辑返回 `MESSAGE_NOT_EDITABLE`） |
-| `host.chat.sendFile` | `{sessionId, path, name?, mimeType?, text?, channel?}` | `{sessionId, messageId, fileName, path, sizeBytes, accepted}`；按 `channel` 读取源文件并作为附件发送 |
+| `host.chat.editMessage` | `{sessionId, messageId, text}` | `{sessionId, messageId, queued, ok}`；`text` 非空且最长 32000 字符；改排队消息（`queued: true`）或已落库用户消息（`queued: false`，不可编辑返回 `MESSAGE_NOT_EDITABLE`，找不到返回 `MESSAGE_NOT_FOUND`） |
+| `host.chat.sendFile` | `{sessionId, path, name?, mimeType?, text?, channel?}` | `{sessionId, messageId, fileName, path, sizeBytes, accepted}`；按 `channel` 读取源文件并作为附件发送；文件不存在或不是文件返回 `NOT_FOUND`，超过发送文件大小上限返回 `TOO_LARGE`；未传 `text` 时使用宿主默认文件提示文案 |
 | `host.chat.setDraft` | `{text, sessionId?, append?, at?}` | `{sessionId?, accepted}`；写入输入框，`append` 为 true 时追加，`at: "cursor"` 在当前光标/选区处插入，需要聊天页存活 |
 | `host.chat.stop` | `{sessionId}` | `{sessionId, accepted}`；停止该会话的 AI 轮次 |
 | `host.chat.openSession` | `{sessionId}` | `{sessionId, accepted}`；切换聊天页当前会话 |
@@ -150,7 +150,7 @@ TypeScript SDK 负责消息收发；使用其他语言或自行接入协议时�
 | `host.chat.resolveQuestion` | `{sessionId, requestId, answers}` | 回答 `AskUserQuestion` |
 | `host.chat.resolvePlanApproval` | `{sessionId, requestId, choice}` | `approve` / `refine` |
 
-会话范围、消息格式、运行状态与审批行为见[页面会话接口](/advanced/plugin/ui-pages#会话与消息)。进程侧可用 `host.chat.waitForRun` 或 `agent.run.finished` Hook 等待结果；`sendMessage` 仅表示入队，不等待 AI 完成。`sendMessage` / `setDraft` / `stop` / `openSession` / `deleteSession` 需要聊天页存活，否则返回 `CHAT_UI_UNAVAILABLE`。
+会话范围、消息格式、运行状态与审批行为见[页面会话接口](/advanced/plugin/ui-pages#会话与消息)。进程侧可用 `host.chat.waitForRun` 或 `agent.run.finished` Hook 等待结果；`sendMessage` 仅表示请求已受理，不等待 AI 完成。`sendMessage` / `sendFile` / `setDraft` / `stop` / `openSession` / `deleteSession` 需要聊天页存活，否则返回 `CHAT_UI_UNAVAILABLE`。
 
 ### 系统、密钥与网络
 

@@ -65,11 +65,11 @@ description: "AiVerse 文档「进程侧 host.* 接口」：列出插件进程�
 | `host.chat.listSessions` | `includeSubagents?`（默认 false），`limit?`（默认 50，范围 1–200） | `{ sessions: [...] }` |
 | `host.chat.createSession` | `title?`, `mode?`（`build` / `plan` / `auto`） | `{ session }` |
 | `host.chat.listMessages` | `sessionId`, `limit?`（默认 50，范围 1–200）, `before` / `after`（时间戳，二选一） | `{ sessionId, messages, hasMore }`；单次返回内容总字符超过 1,000,000 时会截断并令 `hasMore: true` |
-| `host.chat.sendMessage` | `sessionId`, `text`, `interject?` | `{ sessionId, messageId, accepted }`；`interject: true` 时目标会话忙碌则作为用户插话搭车送达，否则入队等待；会话忙碌时返回后可通过 `listQueuedMessages` 查询队列 |
+| `host.chat.sendMessage` | `sessionId`, `text`, `interject?` | `{ sessionId, messageId, accepted }`；`text` 非空且 ≤ 32000 字符；目标会话空闲时直接发送，忙碌时默认入队等待，`interject: true` 改为作为用户插话搭车送达；忙碌时返回后可通过 `listQueuedMessages` 查询队列 |
 | `host.chat.listQueuedMessages` | `sessionId` | `{ sessionId, messages: [{ messageId, text, createdAt, position }] }` |
-| `host.chat.cancelMessage` | `sessionId`, `messageId?` 或 `all?` | `{ sessionId, cancelled }`；`cancelled` 为取消的排队消息数量；指定 `messageId` 未匹配到排队消息报 `MESSAGE_NOT_FOUND` |
-| `host.chat.editMessage` | `sessionId`, `messageId`, `text` | `{ sessionId, messageId, queued, ok }`；优先改排队消息（`queued: true`），否则编辑已落库的用户消息（`queued: false`，仅允许 USER 角色，否则 `MESSAGE_NOT_EDITABLE`） |
-| `host.chat.sendFile` | `sessionId`, `path`, `name?`, `mimeType?`, `text?`, `channel?` | `{ sessionId, messageId, fileName, path, sizeBytes, accepted }`；读取 `channel` 指定的源文件并发送为附件 |
+| `host.chat.cancelMessage` | `sessionId`, `messageId?` 或 `all?` | `{ sessionId, cancelled }`；`cancelled` 为取消的排队消息数量；`messageId` 与 `all` 均未提供报 `PARAM_INVALID`，指定 `messageId` 未匹配到排队消息报 `MESSAGE_NOT_FOUND` |
+| `host.chat.editMessage` | `sessionId`, `messageId`, `text` | `{ sessionId, messageId, queued, ok }`；`text` 非空且 ≤ 32000 字符；优先改排队消息（`queued: true`），否则编辑已落库的用户消息（`queued: false`，仅允许 USER 角色，否则 `MESSAGE_NOT_EDITABLE`；找不到消息报 `MESSAGE_NOT_FOUND`） |
+| `host.chat.sendFile` | `sessionId`, `path`, `name?`, `mimeType?`, `text?`, `channel?` | `{ sessionId, messageId, fileName, path, sizeBytes, accepted }`；读取 `channel` 指定的源文件并发送为附件；文件不存在或不是文件报 `NOT_FOUND`，超过「发送文件大小上限」报 `TOO_LARGE`；未传 `text` 时使用宿主默认文件提示文案 |
 | `host.chat.setDraft` | `sessionId?`, `text`, `append`（默认 false）, `at?`（`"cursor"` 在当前光标/选区处插入，有选区替换选区，写完光标停插入末尾） | `{ sessionId?, accepted }` |
 | `host.chat.stop` | `sessionId` | `{ sessionId, accepted }` |
 | `host.chat.openSession` | `sessionId` | `{ sessionId, accepted }`；切换到该会话 |
@@ -84,6 +84,8 @@ description: "AiVerse 文档「进程侧 host.* 接口」：列出插件进程�
 | `host.chat.resolveToolApproval` | `sessionId`, `requestId`, `choice`（`once` / `allow` / `always` / `reject` / `deny`） | `{ ok }`；不可记忆的请求写 `always` 报 `NOT_REMEMBERABLE` |
 | `host.chat.resolveQuestion` | `sessionId`, `requestId`, `answers: [{ question, selected: [...], customText? }]`；`customText` 去空白非空且 ≤ 2000 字符 | `{ ok }`；无待答问题报 `APPROVAL_NOT_FOUND` |
 | `host.chat.resolvePlanApproval` | `sessionId`, `requestId`, `choice`（`approve` / `refine`；`reject` 为 `refine` 别名） | `{ ok }` |
+
+`sendMessage` / `sendFile` / `setDraft` / `stop` / `openSession` / `deleteSession` 需要聊天页存活（App 主界面存在时即满足），否则返回 `CHAT_UI_UNAVAILABLE`；聊天页请求队列已满返回 `CHAT_BUSY`。
 
 ### 模型句柄 `host.model.*`（7，需声明 `modelAccess`）
 
