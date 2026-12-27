@@ -90,6 +90,7 @@ Declared files have their own per-file caps:
 Transfer the `.zip` to the phone, open **Settings → Plugins** and tap "**+**" in the top-right corner to import a local file, or import from a repository / link: repository mode accepts `owner/repo`, GitHub repository URLs and their Releases / tree pages, reading `{id}_{version}.zip` assets from Releases; link mode accepts direct plugin package links and Release asset links. The confirmation page lists the capabilities the plugin provides; confirm to finish installing, and the plugin stays disabled until you enable it in the list or on the detail page.
 
 - A package with the same `id` replaces the previous install directory, even at an identical version; every import needs a fresh confirmation.
+- Repository import only resolves `{id}_{version}.zip` assets in non-draft Releases: for each plugin it prefers a stable version (the Release is not marked prerelease and the version has no prerelease suffix), falls back to a prerelease release only when no stable asset exists, then picks the highest version; the manifest `id` / `version` / `repository` must match the selected asset and repository, otherwise the install is refused.
 - Disabling only turns capabilities off; uninstalling clears the plugin directory and its `data://` data.
 - Plugin data, grants and runtime state live in host storage and are never written back into the package.
 - Sideloaded projects never take part in online updates; ordinary `.zip` imports still work.
