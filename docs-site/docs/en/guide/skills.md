@@ -104,6 +104,24 @@ json
 
 The two levels are unioned; disabling in either scope takes effect. You can also edit the list by hand and it takes effect on the next read; in local mode the list refreshes automatically within a few seconds, while in remote mode you need to leave and re-enter the settings page after editing the list on the server to refresh it.
 
+## File Write Whitelist (file_whitelist)
+
+A skill can declare `file_whitelist` in the frontmatter of `SKILL.md` to restrict which file paths the AI may write while the skill is enabled:
+
+```yaml
+---
+name: demo-skill
+description: Only organize output inside the specified directories
+file_whitelist: ["~/workspace/demo", "/root/workspace/shared/out"]
+---
+```
+
+-   **How it merges**: the union of all **enabled** skills' whitelists; each entry is trimmed, trailing `/` removed, `~` expanded to the container home `/root`, then deduplicated.
+-   **Empty (default)**: writes are unrestricted and follow the normal authorization flow (confirmation each time by default; file writes under AUTO also ask unless the whole tool is allowed).
+-   **Non-empty**: for `writeFile`, `editFile`, and tools carrying the write-workspace capability with a `path` argument, the target path must equal an entry or lie under one; anything outside is denied in every mode without exception (including AUTO and "Allow all tools with one tap"). Write tools without a `path` argument are not checked at this step.
+-   **Union scope**: not isolated per skill — if one enabled skill broadens the range, other enabled skills share it too.
+-   **How to edit**: the in-app skill editor does not show this field, but saving writes it back unchanged; edit the `SKILL.md` text directly to set it. See [Tool Authorization](https://www.aivapp.cn/en/guide/permissions#skill-file-write-whitelist) for details.
+
 ## AI Managing Skills (manageSkill)
 
 Besides managing manually in the App, the AI can also manage skills directly in a conversation using the `manageSkill` tool: `list` to list, `create` to create, `edit` to edit, `delete` to delete, and `disable` to disable/enable. The parameters match creating/editing in the App (`name`, `new_name`, `description`, `body`, `scope`), and renaming only changes the `name` in `SKILL.md` without changing the directory name. Changes take effect in the next conversation (the available skills list is cached per conversation), consistent with "Enabling and Disabling" above.

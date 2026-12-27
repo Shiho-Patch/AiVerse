@@ -107,7 +107,9 @@ Controls MCP network requests and the connection phase. HTTP initialize, tools/l
 
 **sendFile per-file limit** (100MB by default, accepts an integer greater than 0)
 
-The maximum size allowed for a single file when the AI sends a file to the chat area with `sendFile`. Files over the limit are not sent, and the AI receives the reason for the failure. Increasing the limit allows larger files, but a single file is first copied into the app's private directory before being shown, so very large files may consume considerable storage.
+The maximum size allowed for a single file when the AI sends a file to the chat area with `sendFile`. The tool description carries this limit; increasing the limit allows larger files, but a single file is first copied into the app's private directory before being shown, so very large files may consume considerable storage.
+
+`sendFile` validates the whole batch atomically: one call can send at most 10 files, and every path must exist, be a regular file and stay under the per-file limit. If any check fails, nothing is sent; the AI receives the failure reason listing every failed item (file not found, path is not a file, over the N MB limit with its actual size) and can retry after fixing the paths. The optional `names` parameter sets custom display names one-to-one with `paths` (a different count fails immediately). Only metadata such as path, name, type and size is returned to the model — file contents never enter the model context.
 
 **MCP on-demand tool loading** (disabled by default)
 

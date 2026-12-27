@@ -55,7 +55,7 @@ The "Download mirror source" setting on the settings page is only for configurin
 
 ## Other Entries
 
-The "Help & About" group of the main Settings menu also holds **User Guide** (opens this site) and **Re-run onboarding** (walks through the first-launch agreement, permission and appearance setup again). The About page itself contains:
+The "Help & About" group of the main Settings menu also holds **User Guide** (opens this site) and **Re-run onboarding** (restarts the spotlight-style onboarding walkthrough, not the first-launch wizard, see "Onboarding" below). The About page itself contains:
 
 -   **GitHub repository**: opens the source repository in the system browser.
 -   **Feedback**: jumps to GitHub to create a new issue, making it easy to report bugs or suggest features.
@@ -74,11 +74,34 @@ Below it is the **Contributor Wall** row, collapsed by default like the update s
 
 The wall loads a snapshot bundled with the app first, so it isn't blank on open, and then quietly refreshes in the background while you're looking at it — new contributors appear without reinstalling or clearing data. The list only ever grows: someone credited once stays on the wall, including contributors with no commits to their name (for example people who filed issues or gave feedback).
 
-## First-Launch Confirmation
+## First-Launch Wizard
 
-When you launch the app for the first time, an agreement confirmation dialog covers the main interface, containing two blue links: "Terms of Service" and "Privacy Policy". Tapping either link opens the full text in the system browser; after reading, return to the app to decide whether to agree. The main interface stays visible while the confirmation state is being read; first-launch onboarding and automatic update checks start only after you agree.
+On first install (or if the wizard was not finished), the app opens a **full-screen launch wizard**; nothing of the main UI is rendered behind it. It has 4 pages (5 on Beta builds), with step dots at the top, "Exit / Back" at bottom left and "Agree and continue / Next / Get started" at bottom right. Middle pages cannot be skipped, only stepped back:
 
--   **Disagree**: exits the app.
--   **Agree**: you can continue using it, and the confirmation state is remembered so you won't be prompted again on later launches.
+1.  **Agreement**: contains two blue links, "Terms of Service" and "Privacy Policy", each opening the full text in the system browser. Returning to the app, tap "Agree and continue" to save your acceptance and move on; tapping "Exit" on this first page quits the app. After agreeing you can still read both documents under "Settings → About".
+2.  **System permissions**: notifications, background running / auto-start, storage, install apps, overlay and more — all optional; you can continue without granting any, and adjust them later under "Settings → App permissions".
+3.  **Appearance**: choose the theme mode (follow system / light / dark), theme color and the bubble styles for user messages and AI replies. Changes take effect immediately and can be edited later under "Settings → Appearance".
+4.  **Import data from the release version** (Beta builds only): when the release version is installed, import session history, app settings, skills & memory, and MCP servers; you can continue if it is not detected. Manual import/export is always available under "Settings → Backup".
+5.  **Star the project**: optionally open GitHub to star the repository; it does not affect usage — tap "Get started" to finish.
 
-To read them again, go to "Settings → About" at any time and tap "Terms of Service" or "Privacy Policy" respectively.
+After the wizard finishes, a prompt asks "Want to go through onboarding now?": choose "Start onboarding" to begin right away, or "Not now, just start" to enter the main UI; you can restart it later under "Settings → Help & About → Re-run onboarding".
+
+## Onboarding
+
+Onboarding is a step-by-step spotlight walkthrough with 13 steps covering the whole getting-started path:
+
+1.  Set up the container environment (open the terminal)
+2.  Return from the terminal to the main UI (with a confirmation if the environment is still installing)
+3.  Open the sidebar
+4.  Enter Settings
+5.  Open AI Vendors
+6.  Add a vendor
+7.  Fill in the configuration
+8.  Fetch models
+9.  Add the fetched models
+10. Open the model panel
+11. Choose a session model
+12. Learn about AUTO mode
+13. Start chatting (send the first message)
+
+"Settings → Help & About → Re-run onboarding" resets the onboarding progress and starts again from step 1; it does not re-run the agreement, permissions or appearance wizard.
