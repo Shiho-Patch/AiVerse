@@ -770,6 +770,8 @@ class LinuxContainerEngine @Inject constructor(
         val aiverseDir = containerInstaller.aiverseDir.apply { mkdirs() }
         argv.add("-b")
         argv.add("${aiverseDir.absolutePath}:/root/.aiverse")
+        // 本地所有工作区根绑定到固定路径，保证 git worktree 的绝对 gitdir 在各工作区视角下都有效。
+        if (projectPath != null) appendProjectsMount(argv)
 
         // profile 的额外绑定与参数：内置与导入容器默认也在此注入（见 ContainerProfile.DEFAULT_PROOT_ARGS），
         // 与用户手动添加同一条路径，保证参数落在 argv 末尾。
@@ -780,6 +782,13 @@ class LinuxContainerEngine @Inject constructor(
         argv.addAll(profile.extraArgs)
 
         return argv
+    }
+
+    /** 把宿主工作区根目录绑定到容器内固定路径 [WorkspacePathMapper.PROJECTS_ROOT]。 */
+    private fun appendProjectsMount(argv: MutableList<String>) {
+        val projectsDir = containerInstaller.projectsDir.apply { mkdirs() }
+        argv.add("-b")
+        argv.add("${projectsDir.absolutePath}:${com.aiverse.feature.workspace.domain.WorkspacePathMapper.PROJECTS_ROOT}")
     }
 
     /** 容器内进程的标准环境变量（proot loader / 动态库 / PATH / HOME 等）。 */
