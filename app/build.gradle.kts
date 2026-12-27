@@ -21,7 +21,7 @@ val koverDisabledForTests = providers.gradleProperty("koverDisabled").orNull == 
 kover {
     currentProject {
         instrumentation {
-            disableForAll = koverDisabledForTests
+            disabledForAll = koverDisabledForTests
         }
     }
     reports {
