@@ -108,7 +108,7 @@ Before removing a `host.*` method the host marks it deprecated: plugins still co
 | `host.fs.readBinary` | `{path}` | `{base64, size}`; up to 512 KiB per call |
 | `host.fs.writeBinary` | `{path, base64}` | Base64 write; up to 1 MiB decoded |
 
-Host file paths follow the same rules as the [page file interface](/en/advanced/plugin/ui-pages#files) and accept real paths, `~` and `data://`. Processes also get `AICODE_DATA_DIR` and `AICODE_WORKSPACE` environment variables; over SSH, `host.fs.*` operates on remote paths by default while the process's own file operations stay inside the phone container. `host.fs.*`, `host.bash`, `host.terminal.run` and `host.chat.sendFile` accept an optional `channel` (`follow` default / `local` phone local / `remote` current SSH server, which requires remote mode) to override the execution channel for that call only without changing global settings; unsupported channels fail with `CHANNEL_UNAVAILABLE`. In remote mode `local` binds no local workspace and falls back to the local container HOME as the workspace root.
+Host file paths follow the same rules as the [page file interface](/en/advanced/plugin/ui-pages#files) and accept real paths, `~` and `data://`. Processes also get `AICODE_DATA_DIR` and `AICODE_WORKSPACE` environment variables; over SSH, `host.fs.*` operates on remote paths by default while the process's own file operations stay inside the phone container. `host.fs.*`, `host.bash`, `host.terminal.run` and `host.chat.sendFile` accept an optional `channel` (`follow` default / `local` phone local / `remote` current SSH server, which requires remote mode) to override the execution channel for that call only without changing global settings; invalid values fail with `PARAM_INVALID`, and unsupported channels fail with `CHANNEL_UNAVAILABLE`. In remote mode `local` binds no local workspace and falls back to the local container HOME as the workspace root.
 
 ### Commands and terminal
 
@@ -131,11 +131,11 @@ Terminal tab ownership, visibility and lifecycle match the [page terminal interf
 | `host.chat.listSessions` | `{includeSubagents?, limit?}` | `{sessions}`; current workspace only, `limit` defaults to 50 with a max of 200 |
 | `host.chat.createSession` | `{title?, mode?}` | `{session}`; `mode` supports `build` / `plan` / `auto` |
 | `host.chat.listMessages` | `{sessionId, limit?, before?, after?}` | `{sessionId, messages, hasMore}`; `before` / `after` are exclusive |
-| `host.chat.sendMessage` | `{sessionId, text, interject?}` | `{sessionId, messageId, accepted}`; starts an ordinary AI turn or queues it and needs a live chat page; `interject: true` delivers a user interjection into a busy session |
+| `host.chat.sendMessage` | `{sessionId, text, interject?}` | `{sessionId, messageId, accepted}`; `text` must be non-empty and up to 32000 characters; starts an ordinary AI turn when idle, queues while busy, and needs a live chat page; `interject: true` delivers a user interjection into a busy session instead |
 | `host.chat.listQueuedMessages` | `{sessionId}` | `{sessionId, messages: [{messageId, text, createdAt, position}]}`; inspect the pending queue |
 | `host.chat.cancelMessage` | `{sessionId, messageId?}` or `{sessionId, all: true}` | `{sessionId, cancelled}`; `cancelled` is the removed count; specifying an unmatched `messageId` returns `MESSAGE_NOT_FOUND` |
-| `host.chat.editMessage` | `{sessionId, messageId, text}` | `{sessionId, messageId, queued, ok}`; edits a queued message (`queued: true`) or a persisted user message (`queued: false`, `MESSAGE_NOT_EDITABLE` when not editable) |
-| `host.chat.sendFile` | `{sessionId, path, name?, mimeType?, text?, channel?}` | `{sessionId, messageId, fileName, path, sizeBytes, accepted}`; reads the source file from the given channel and sends it as an attachment |
+| `host.chat.editMessage` | `{sessionId, messageId, text}` | `{sessionId, messageId, queued, ok}`; `text` must be non-empty and up to 32000 characters; edits a queued message (`queued: true`) or a persisted user message (`queued: false`, `MESSAGE_NOT_EDITABLE` when not editable, `MESSAGE_NOT_FOUND` when missing) |
+| `host.chat.sendFile` | `{sessionId, path, name?, mimeType?, text?, channel?}` | `{sessionId, messageId, fileName, path, sizeBytes, accepted}`; reads the source file from the given channel and sends it as an attachment; a missing or non-file path returns `NOT_FOUND`, exceeding the send-file size limit returns `TOO_LARGE`, and an omitted `text` uses the host default file notice |
 | `host.chat.setDraft` | `{text, sessionId?, append?, at?}` | `{sessionId?, accepted}`; writes the input box, appends when `append` is true, `at: "cursor"` inserts at the current cursor/selection, needs a live chat page |
 | `host.chat.stop` | `{sessionId}` | `{sessionId, accepted}`; stops the session's AI turn |
 | `host.chat.openSession` | `{sessionId}` | `{sessionId, accepted}`; switches the chat page session |
@@ -150,7 +150,7 @@ Terminal tab ownership, visibility and lifecycle match the [page terminal interf
 | `host.chat.resolveQuestion` | `{sessionId, requestId, answers}` | Answers `AskUserQuestion` |
 | `host.chat.resolvePlanApproval` | `{sessionId, requestId, choice}` | `approve` / `refine` |
 
-Session scope, message shapes, run state and approval behavior are in the [page session interface](/en/advanced/plugin/ui-pages#sessions-and-messages). Processes can wait with `host.chat.waitForRun` or the `agent.run.finished` hook; `sendMessage` only queues and never waits for the AI. `sendMessage` / `setDraft` / `stop` / `openSession` / `deleteSession` need a live chat page, otherwise `CHAT_UI_UNAVAILABLE`.
+Session scope, message shapes, run state and approval behavior are in the [page session interface](/en/advanced/plugin/ui-pages#sessions-and-messages). Processes can wait with `host.chat.waitForRun` or the `agent.run.finished` hook; `sendMessage` only means the request was accepted and never waits for the AI. `sendMessage` / `sendFile` / `setDraft` / `stop` / `openSession` / `deleteSession` need a live chat page, otherwise `CHAT_UI_UNAVAILABLE`.
 
 ### System, secrets and network
 

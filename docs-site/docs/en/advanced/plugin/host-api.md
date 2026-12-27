@@ -65,11 +65,11 @@ All scoped to the current workspace.
 | `host.chat.listSessions` | `includeSubagents?` (default false), `limit?` (default 50, range 1–200) | `{ sessions: [...] }` |
 | `host.chat.createSession` | `title?`, `mode?` (`build` / `plan` / `auto`) | `{ session }` |
 | `host.chat.listMessages` | `sessionId`, `limit?` (default 50, range 1–200), `before` / `after` (timestamps, mutually exclusive) | `{ sessionId, messages, hasMore }`; total listed text over 1,000,000 chars is truncated and sets `hasMore: true` |
-| `host.chat.sendMessage` | `sessionId`, `text`, `interject?` | `{ sessionId, messageId, accepted }`; with `interject: true`, an interjection is delivered on a busy session instead of queueing; otherwise it waits in the queue and can be inspected with `listQueuedMessages` |
+| `host.chat.sendMessage` | `sessionId`, `text`, `interject?` | `{ sessionId, messageId, accepted }`; `text` must be non-empty and ≤ 32000 characters; sends directly when the session is idle, queues while busy by default, and with `interject: true` is delivered as a user interjection instead of queueing; after a busy call, inspect the queue with `listQueuedMessages` |
 | `host.chat.listQueuedMessages` | `sessionId` | `{ sessionId, messages: [{ messageId, text, createdAt, position }] }` |
-| `host.chat.cancelMessage` | `sessionId`, `messageId?` or `all?` | `{ sessionId, cancelled }`; `cancelled` is the number of removed queued messages; specifying an unmatched `messageId` fails with `MESSAGE_NOT_FOUND` |
-| `host.chat.editMessage` | `sessionId`, `messageId`, `text` | `{ sessionId, messageId, queued, ok }`; edits a queued message (`queued: true`), otherwise edits a persisted user message (`queued: false`; only USER role is allowed, else `MESSAGE_NOT_EDITABLE`) |
-| `host.chat.sendFile` | `sessionId`, `path`, `name?`, `mimeType?`, `text?`, `channel?` | `{ sessionId, messageId, fileName, path, sizeBytes, accepted }`; reads the source file from the given channel and sends it as an attachment |
+| `host.chat.cancelMessage` | `sessionId`, `messageId?` or `all?` | `{ sessionId, cancelled }`; `cancelled` is the number of removed queued messages; providing neither `messageId` nor `all` fails with `PARAM_INVALID`, and specifying an unmatched `messageId` fails with `MESSAGE_NOT_FOUND` |
+| `host.chat.editMessage` | `sessionId`, `messageId`, `text` | `{ sessionId, messageId, queued, ok }`; `text` must be non-empty and ≤ 32000 characters; edits a queued message (`queued: true`), otherwise edits a persisted user message (`queued: false`; only USER role is allowed, else `MESSAGE_NOT_EDITABLE`, and a missing message fails with `MESSAGE_NOT_FOUND`) |
+| `host.chat.sendFile` | `sessionId`, `path`, `name?`, `mimeType?`, `text?`, `channel?` | `{ sessionId, messageId, fileName, path, sizeBytes, accepted }`; reads the source file from the given channel and sends it as an attachment; a missing or non-file path fails with `NOT_FOUND`, exceeding the send-file size limit fails with `TOO_LARGE`, and an omitted `text` uses the host's default file notice |
 | `host.chat.setDraft` | `sessionId?`, `text`, `append` (default false), `at?` (`"cursor"` inserts at the current cursor/selection, replaces the selection if any, cursor stops after the inserted text) | `{ sessionId?, accepted }` |
 | `host.chat.stop` | `sessionId` | `{ sessionId, accepted }` |
 | `host.chat.openSession` | `sessionId` | `{ sessionId, accepted }`; navigates to the session |
@@ -84,6 +84,8 @@ All scoped to the current workspace.
 | `host.chat.resolveToolApproval` | `sessionId`, `requestId`, `choice` (`once` / `allow` / `always` / `reject` / `deny`) | `{ ok }`; `always` on a non-rememberable request fails with `NOT_REMEMBERABLE` |
 | `host.chat.resolveQuestion` | `sessionId`, `requestId`, `answers: [{ question, selected: [...], customText? }]`; `customText` is trimmed, non-empty and ≤ 2000 chars | `{ ok }`; throws `APPROVAL_NOT_FOUND` when no question is pending |
 | `host.chat.resolvePlanApproval` | `sessionId`, `requestId`, `choice` (`approve` / `refine`; `reject` is an alias for `refine`) | `{ ok }` |
+
+`sendMessage` / `sendFile` / `setDraft` / `stop` / `openSession` / `deleteSession` require a live chat page (satisfied whenever the app main UI exists), otherwise they fail with `CHAT_UI_UNAVAILABLE`; a full chat request queue fails with `CHAT_BUSY`.
 
 ### Model handles `host.model.*` (7, requires `modelAccess`)
 

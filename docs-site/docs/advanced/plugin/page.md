@@ -17,13 +17,13 @@ description: "AiVerse 文档「页面桥与槽位入口」：插件页面（槽�
 ### 引入与调用
 
 ```html
+<link rel="stylesheet" href="/__aicode/theme.css">
 <script src="/__aicode/aicode.js"></script>
-<script src="/__aicode/vue.global.prod.js"></script>
-<script src="/__aicode/aicode-ui-vue.js"></script>
-<link rel="stylesheet" href="/__aicode/ui.css">
 ```
 
-宿主统一暴露 `window.aicode`。桥调用返回 Promise（`events.on`、`ui.onBack`、`fs.watch` 等返回注销函数或订阅函数的 API，以及同步的 `applyTheme` 除外）；底层入口是 `window.aicode.call(method, params)`，没有专属封装的分支（如 `webview.login`）也通过它调用。失败时 reject 的 Error 带 `code`（与进程侧错误码一致）。
+Vue、vue-router 与组件库随插件页面产物打包，页面入口写法见[页面构建](/advanced/plugin/source-build#html-壳)。
+
+宿主统一暴露 `window.aicode`。桥调用返回 Promise（`events.on`、`ui.onBack`、`fs.watch` 等返回注销函数或订阅函数的 API，以及同步的 `applyTheme` 除外）；页面 SDK 没有通用 `call(method, params)` 入口，只能调用已提供的封装。失败时 reject 的 Error 带 `code`（与进程侧错误码一致）。
 
 ```js
 const ctx = await window.aicode.context();
@@ -38,16 +38,17 @@ window.aicode.events.on((event) => console.log(event.name, event.payload));
 | 资源 | 用途 |
 | --- | --- |
 | `aicode.js` | 页面桥脚本 |
-| `vue.global.prod.js` | 全局 Vue 构建 |
-| `aicode-ui-vue.js` | 宿主 UI 组件库（先加载 Vue） |
-| `ui.css` | 宿主 UI 样式 |
 | `theme.css` | 虚拟路径 `/__aicode/theme.css`，由 App 按当前主题实时生成的 CSS 变量（见下节） |
+| `vue.global.prod.js` | 全局 Vue 构建（仅存量页面兼容） |
+| `vue-router.global.prod.js` | Vue Router 全局构建（仅存量页面兼容） |
+| `aicode-ui-vue.js` | 宿主 UI 组件库（仅存量页面兼容，先加载 Vue） |
+| `ui.css` | 宿主 UI 样式（仅存量页面兼容） |
 | `eruda.min.js` | 页面内调试控制台 |
 | `markdown/` | Markdown 渲染资源 |
 
 ### 页面样式与主题变量
 
-页面加载 `ui.css` 后，用下面这套类名就能得到与 App 设置页一致的观感（尺寸对齐 Compose 组件，无需自己写缩进和方框大小）：
+页面引入 `@jieapi/plugin-sdk/ui.css` 后，用下面这套类名就能得到与 App 设置页一致的观感（尺寸对齐 Compose 组件，无需自己写缩进和方框大小）：
 
 | 层级 | 类名 | 宿主给定的样式 |
 | --- | --- | --- |
@@ -97,14 +98,14 @@ main {
 | `aicode.ui.setOverlay(visible, rect)` | 页面内全屏弹层 |
 | `aicode.invoke(handler, args)` | 调用同一插件进程的 handler（`ui.invoke`）；不支持跨插件；`handler` 须匹配 `^[A-Za-z][A-Za-z0-9_.-]{0,63}$`，`args` JSON 文本 ≤ 256 KiB，单次超时 60 秒 |
 | `aicode.sheet.setHeight(height)` | 仅 `presentation: "sheet"` 抽屉：上报内容高度（相对屏幕高度 0.1–1 比例），低于 0.1 会被钳到 0.1，宿主据此收敛抽屉高度；超 `max` 部分交 WebView 内部滚动 |
-| `aicode.fs.watch(path, options?, handler)` | 订阅文件来源变化；`options` 可含 `{ recursive: true, contextKey? }`，也支持 `watch(path, handler)` 重载；Promise 解析为取消订阅函数，页面关闭自动取消 |
+| `aicode.fs.watch(path, options?, handler)` | 订阅文件来源变化；`options` 可含 `{ recursive: true, contextKey?, channel? }`，也支持 `watch(path, handler)` 重载；Promise 解析为取消订阅函数，页面关闭自动取消 |
 | `aicode.style.getTokens()` | 读本插件当前生效的运行时外观覆盖值；没写过时 `tokens` 为空对象 |
 | `aicode.style.setTokens(tokens)` | 写入覆盖值，立刻生效并落盘；传空对象等价于清除 |
 | `aicode.style.clearTokens()` | 清除覆盖值，回到只用清单声明 |
 
 ### 与进程同名的页面能力
 
-页面桥覆盖下列与进程共享的能力，入参、返回值与限制与同名 `host.*` 方法相同，只是前缀换成 `aicode.`。并非所有方法都存在页面封装：**页面没有端口映射（`host.ports.*` 仅进程侧）**，日志只有 `aicode.log.write`；`webview.login` 等没有专属封装的分支通过通用 `aicode.call` 调用。完整映射如下：
+页面桥覆盖下列与进程共享的能力，入参、返回值与限制与同名 `host.*` 方法相同，只是前缀换成 `aicode.`。并非所有方法都存在页面封装：**页面没有端口映射（`host.ports.*` 仅进程侧）**，日志只有 `aicode.log.write`；页面 SDK 没有通用调用入口，`webview.login` 等没有专属封装的分支无法从页面直接调用。完整映射如下：
 
 | 命名空间 | 方法 |
 | --- | --- |
@@ -128,7 +129,6 @@ main {
 | `aicode.askUser` | `pick(options)`：宿主渲染单选选择器，选中返回 `{ selected }`，取消返回 `{ canceled: true }`；`options` 为 `{ sessionId, title?, options: [{ id, label, description? }], version? }`，`title` ≤ 200；`options` 为 1–20 项，`id` 非空、≤ 100 且在本次内唯一，`label` 非空、≤ 200，`description` ≤ 500；`version` 默认 1，大于 1 时返回 `{ status: "UNSUPPORTED" }` |
 | `aicode.overlay` | `create`、`update`、`close`、`postMessage`，另有浮层页面专属 `self()`、`moveBy(dx, dy)`、`resize(width, height, options)`、`setDragRegion(rect)`、`setVisibilityPolicy(policy)`、`onMessage(handler)` |
 | `aicode.tip(options)` | 聊天内提示条 |
-| `aicode.call` | `call('webview.login', options)`；SDK 没有 `aicode.webview` 封装，应用内登录只能走通用 `call` |
 | `aicode.log` | `write(level, message, options)` |
 | `aicode.ui` | `openUrl(url)` |
 | `aicode.applyTheme(variables)` | 把宿主主题变量写到 `document.documentElement` |

@@ -4,11 +4,11 @@ description: "AiVerse Docs — Lifecycle Hooks: Common payload fields for all ho
 
 # Lifecycle Hooks
 
-## hooks: 34 events
+## hooks: 35 events
 
 Common payload fields for all hooks: `runId`, `sessionId`, `mode`, `scope`, `agentName` (may be null). Only the four `plugin.*` events carry `{ pluginId, version, ... }` and are **dispatched only to the plugin the event is about**; `provider.model.*` payloads are `{ providerId, model, source: "user" }` and are likewise dispatched only to the plugin that owns the provider.
 
-### observe (29, default mode)
+### observe (30, default mode)
 
 Dispatched asynchronously; the return value is only used for logging and never affects the main flow. Per-hook timeout 30 seconds.
 

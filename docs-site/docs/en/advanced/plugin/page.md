@@ -17,13 +17,13 @@ Page CSP: scripts only from the package or inline; styles, images and fonts may 
 ### Including and calling
 
 ```html
+<link rel="stylesheet" href="/__aicode/theme.css">
 <script src="/__aicode/aicode.js"></script>
-<script src="/__aicode/vue.global.prod.js"></script>
-<script src="/__aicode/aicode-ui-vue.js"></script>
-<link rel="stylesheet" href="/__aicode/ui.css">
 ```
 
-The host exposes `window.aicode`. Bridge calls return a Promise (except subscription APIs that return an unsubscribe/subscription function such as `events.on`, `ui.onBack`, and `fs.watch`, and the synchronous `applyTheme`); the low-level entry is `window.aicode.call(method, params)`, which also reaches branches without a dedicated wrapper such as `webview.login`. Rejections carry an Error with a `code` identical to the process-side codes.
+Vue, vue-router and the component library are bundled with the plugin page output; see [page build](/en/advanced/plugin/source-build#html-shell) for the page entry.
+
+The host exposes `window.aicode`. Bridge calls return a Promise (except subscription APIs that return an unsubscribe/subscription function such as `events.on`, `ui.onBack`, and `fs.watch`, and the synchronous `applyTheme`); the page SDK has no generic `call(method, params)` entry, so only the provided wrappers can be called. Rejections carry an Error with a `code` identical to the process-side codes.
 
 ```js
 const ctx = await window.aicode.context();
@@ -38,16 +38,17 @@ window.aicode.events.on((event) => console.log(event.name, event.payload));
 | Asset | Purpose |
 | --- | --- |
 | `aicode.js` | page bridge script |
-| `vue.global.prod.js` | global Vue build |
-| `aicode-ui-vue.js` | host UI component library (load Vue first) |
-| `ui.css` | host UI styles |
 | `theme.css` | Virtual path `/__aicode/theme.css`: CSS variables generated live from the current theme (see the next section) |
+| `vue.global.prod.js` | global Vue build (kept for legacy pages only) |
+| `vue-router.global.prod.js` | global Vue Router build (kept for legacy pages only) |
+| `aicode-ui-vue.js` | host UI component library (kept for legacy pages only; load Vue first) |
+| `ui.css` | host UI styles (kept for legacy pages only) |
 | `eruda.min.js` | in-page debug console |
 | `markdown/` | Markdown rendering assets |
 
 ### Page Styling and Theme Variables
 
-After loading `ui.css`, the class set below gives pages the same look as the app's settings screens (sizes match the Compose components, so you do not have to invent indentation or box sizes):
+After importing `@jieapi/plugin-sdk/ui.css`, the class set below gives pages the same look as the app's settings screens (sizes match the Compose components, so you do not have to invent indentation or box sizes):
 
 | Layer | Class | Styles provided by the host |
 | --- | --- | --- |
@@ -97,14 +98,14 @@ Use `var(--aicode-space-md)` and `var(--aicode-radius-lg)` instead of hard-coded
 | `aicode.ui.setOverlay(visible, rect)` | in-page fullscreen panel |
 | `aicode.invoke(handler, args)` | calls a handler of the same plugin's process (`ui.invoke`); no cross-plugin calls; `handler` must match `^[A-Za-z][A-Za-z0-9_.-]{0,63}$`, `args` JSON text ≤ 256 KiB, 60-second timeout per call |
 | `aicode.sheet.setHeight(height)` | only for `presentation: "sheet"` drawers: reports content height as a 0.1–1 fraction of screen height; values below 0.1 are clamped to 0.1; the host sizes the drawer to it, overflow scrolls inside the WebView |
-| `aicode.fs.watch(path, options?, handler)` | subscribes to file source changes; `options` may include `{ recursive: true, contextKey? }`, and `watch(path, handler)` is also supported; the promise resolves to an unsubscribe function and is cancelled automatically when the page closes |
+| `aicode.fs.watch(path, options?, handler)` | subscribes to file source changes; `options` may include `{ recursive: true, contextKey?, channel? }`, and `watch(path, handler)` is also supported; the promise resolves to an unsubscribe function and is cancelled automatically when the page closes |
 | `aicode.style.getTokens()` | Read this plugin's current runtime appearance override; `tokens` is an empty object when none was written |
 | `aicode.style.setTokens(tokens)` | Write an override — takes effect immediately and is persisted; an empty object is equivalent to clearing |
 | `aicode.style.clearTokens()` | Drop the override and fall back to the manifest declaration |
 
 ### Page capabilities shared with the process
 
-The page bridge exposes the process capabilities below with the same params, returns and limits as the matching `host.*` methods, using the `aicode.` prefix. Not every process method has a page wrapper: **pages do not get port mappings (`host.ports.*` is process-only)**, logging exposes only `aicode.log.write`, and branches without a dedicated wrapper such as `webview.login` go through the generic `aicode.call`. Full mapping:
+The page bridge exposes the process capabilities below with the same params, returns and limits as the matching `host.*` methods, using the `aicode.` prefix. Not every process method has a page wrapper: **pages do not get port mappings (`host.ports.*` is process-only)**, logging exposes only `aicode.log.write`, and the page SDK has no generic call entry, so branches without a dedicated wrapper such as `webview.login` cannot be called directly from a page. Full mapping:
 
 | Namespace | Methods |
 | --- | --- |
@@ -128,7 +129,6 @@ The page bridge exposes the process capabilities below with the same params, ret
 | `aicode.askUser` | `pick(options)`: host-rendered single-select picker, returns `{ selected }` when chosen or `{ canceled: true }` when canceled; `options` is `{ sessionId, title?, options: [{ id, label, description? }], version? }` with `title` ≤ 200, 1–20 `options`, non-empty unique `id` ≤ 100, non-empty `label` ≤ 200, `description` ≤ 500; `version` defaults to 1 and a value above 1 returns `{ status: "UNSUPPORTED" }` |
 | `aicode.overlay` | `create`, `update`, `close`, `postMessage`, plus overlay-page-only `self()`, `moveBy(dx, dy)`, `resize(width, height, options)`, `setDragRegion(rect)`, `setVisibilityPolicy(policy)`, `onMessage(handler)` |
 | `aicode.tip` | `tip(options)` — in-chat tip banner |
-| `aicode.call` | `call('webview.login', options)`; the SDK has no `aicode.webview` wrapper, so in-app login goes through the generic `call` |
 | `aicode.log` | `write(level, message, options)` |
 | `aicode.ui` | `openUrl(url)` |
 | `aicode.applyTheme` | `applyTheme(variables)` — writes host theme variables onto `document.documentElement` |

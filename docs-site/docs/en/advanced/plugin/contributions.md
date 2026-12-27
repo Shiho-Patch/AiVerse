@@ -130,11 +130,11 @@ Rules: except `backup.data` (data options only, no `page` / `handler` / `confirm
 | Field | Required | Notes |
 | --- | --- | --- |
 | `id` | yes | Local ID |
-| `event` | yes | One of the 34 events |
+| `event` | yes | One of the 35 events |
 | `handler` | yes | Process handler name |
 | `mode` | no | `observe` (default), `transform`, `review`; **must exactly match the event's mode** |
 
-Payloads, return values and timeouts: [hooks: 34 events](./hooks#hooks-34-events). `backup.*` events also require `contributes.backup`.
+Payloads, return values and timeouts: [hooks: 35 events](./hooks#hooks-35-events). `backup.*` events also require `contributes.backup`.
 
 ### 7. mcp — MCP servers
 
