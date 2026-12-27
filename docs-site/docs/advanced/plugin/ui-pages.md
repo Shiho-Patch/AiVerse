@@ -178,7 +178,7 @@ const file = await aicode.fs.read(ctx.workspace + '/README.md', {contextKey: ctx
 | `aicode.chat.listSessions(options?)` | 返回 `{sessions}`；`options.includeSubagents` 默认 false，`options.limit` 默认 50、上限 200 |
 | `aicode.chat.createSession(options?)` | 返回 `{session}`；`options.title` 最多 100 字，`options.mode` 支持 `build` / `plan` / `auto` |
 | `aicode.chat.listMessages(sessionId, options?)` | 返回 `{sessionId, messages, hasMore}`；`options.limit` 默认 50、上限 200，`options.before` / `options.after` 为毫秒时间戳，二者互斥 |
-| `aicode.chat.sendMessage(sessionId, text, options?)` | 向会话追加用户消息并启动 AI 轮次（会话忙碌时入队）；`text` 最多 32000 字符；`options.interject: true` 时忙碌会话改为用户插话搭车送达；返回 `{sessionId, accepted, messageId?}` |
+| `aicode.chat.sendMessage(sessionId, text, options?)` | 向会话追加用户消息并启动 AI 轮次（会话忙碌时入队）；`text` 最多 32000 字符；`options.interject: true` 时忙碌会话改为用户插话搭车送达；返回 `{sessionId, accepted, messageId}` |
 | `aicode.chat.listQueuedMessages(sessionId)` | 返回 `{sessionId, messages: [{messageId, text, createdAt, position}]}`，查看当前待执行队列 |
 | `aicode.chat.cancelMessage(sessionId, options?)` | `options.messageId` 取消指定排队消息，`options.all: true` 清空队列；返回 `{sessionId, cancelled}`，未匹配报 `MESSAGE_NOT_FOUND` |
 | `aicode.chat.editMessage(sessionId, messageId, text)` | 优先修改排队消息（`queued: true`），否则修改已落库的用户消息（`queued: false`，不可编辑报 `MESSAGE_NOT_EDITABLE`） |

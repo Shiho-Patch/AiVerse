@@ -131,9 +131,9 @@ TypeScript SDK 负责消息收发；使用其他语言或自行接入协议时�
 | `host.chat.listSessions` | `{includeSubagents?, limit?}` | `{sessions}`；仅当前工作区，`limit` 默认 50、上限 200 |
 | `host.chat.createSession` | `{title?, mode?}` | `{session}`；`mode` 支持 `build` / `plan` / `auto` |
 | `host.chat.listMessages` | `{sessionId, limit?, before?, after?}` | `{sessionId, messages, hasMore}`；`before` / `after` 互斥 |
-| `host.chat.sendMessage` | `{sessionId, text, messageId?, attachments?, interject?}` | `{sessionId, accepted, messageId?}`；启动普通 AI 轮次或入队，需要聊天页存活；`interject: true` 在忙碌会话中作为用户插话搭车送达 |
+| `host.chat.sendMessage` | `{sessionId, text, interject?}` | `{sessionId, messageId, accepted}`；启动普通 AI 轮次或入队，需要聊天页存活；`interject: true` 在忙碌会话中作为用户插话搭车送达 |
 | `host.chat.listQueuedMessages` | `{sessionId}` | `{sessionId, messages: [{messageId, text, createdAt, position}]}`；查看当前待执行队列 |
-| `host.chat.cancelMessage` | `{sessionId, messageId?}` 或 `{sessionId, all: true}` | `{sessionId, cancelled}`；未找到排队消息返回 `MESSAGE_NOT_FOUND` |
+| `host.chat.cancelMessage` | `{sessionId, messageId?}` 或 `{sessionId, all: true}` | `{sessionId, cancelled}`；`cancelled` 为取消数量，指定 `messageId` 未找到排队消息返回 `MESSAGE_NOT_FOUND` |
 | `host.chat.editMessage` | `{sessionId, messageId, text}` | `{sessionId, messageId, queued, ok}`；改排队消息（`queued: true`）或已落库用户消息（`queued: false`，不可编辑返回 `MESSAGE_NOT_EDITABLE`） |
 | `host.chat.sendFile` | `{sessionId, path, name?, mimeType?, text?, channel?}` | `{sessionId, messageId, fileName, path, sizeBytes, accepted}`；按 `channel` 读取源文件并作为附件发送 |
 | `host.chat.setDraft` | `{text, sessionId?, append?, at?}` | `{sessionId?, accepted}`；写入输入框，`append` 为 true 时追加，`at: "cursor"` 在当前光标/选区处插入，需要聊天页存活 |

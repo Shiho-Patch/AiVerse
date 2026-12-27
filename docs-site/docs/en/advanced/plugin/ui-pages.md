@@ -178,7 +178,7 @@ Plugins can create sessions in the current workspace, read sessions and messages
 | `aicode.chat.listSessions(options?)` | Returns `{sessions}`; `options.includeSubagents` defaults to false, `options.limit` defaults to 50 with a max of 200 |
 | `aicode.chat.createSession(options?)` | Returns `{session}`; `options.title` up to 100 characters, `options.mode` supports `build` / `plan` / `auto` |
 | `aicode.chat.listMessages(sessionId, options?)` | Returns `{sessionId, messages, hasMore}`; `options.limit` defaults to 50 with a max of 200, `options.before` / `options.after` are millisecond timestamps and mutually exclusive |
-| `aicode.chat.sendMessage(sessionId, text, options?)` | Appends a user message and starts an AI turn (queues while busy); `text` up to 32000 characters; `options.interject: true` delivers a user interjection into a busy session instead; returns `{sessionId, accepted, messageId?}` |
+| `aicode.chat.sendMessage(sessionId, text, options?)` | Appends a user message and starts an AI turn (queues while busy); `text` up to 32000 characters; `options.interject: true` delivers a user interjection into a busy session instead; returns `{sessionId, accepted, messageId}` |
 | `aicode.chat.listQueuedMessages(sessionId)` | Returns `{sessionId, messages: [{messageId, text, createdAt, position}]}` for the pending queue |
 | `aicode.chat.cancelMessage(sessionId, options?)` | `options.messageId` cancels one queued message, `options.all: true` clears the queue; returns `{sessionId, cancelled}`, or `MESSAGE_NOT_FOUND` when nothing matches |
 | `aicode.chat.editMessage(sessionId, messageId, text)` | Prefers a queued message (`queued: true`), otherwise edits a persisted user message (`queued: false`; fails with `MESSAGE_NOT_EDITABLE` when not editable) |

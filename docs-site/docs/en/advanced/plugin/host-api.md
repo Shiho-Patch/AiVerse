@@ -65,9 +65,9 @@ All scoped to the current workspace.
 | `host.chat.listSessions` | `includeSubagents?` (default false), `limit?` (default 50, range 1–200) | `{ sessions: [...] }` |
 | `host.chat.createSession` | `title?`, `mode?` (`build` / `plan` / `auto`) | `{ session }` |
 | `host.chat.listMessages` | `sessionId`, `limit?` (default 50, range 1–200), `before` / `after` (timestamps, mutually exclusive) | `{ sessionId, messages, hasMore }`; total listed text over 1,000,000 chars is truncated and sets `hasMore: true` |
-| `host.chat.sendMessage` | `sessionId`, `text`, `messageId?`, `attachments?`, `interject?` | `{ sessionId, accepted, messageId? }`; with `interject: true`, an interjection is delivered on a busy session instead of queueing; otherwise it waits in the queue and can be inspected with `listQueuedMessages` |
+| `host.chat.sendMessage` | `sessionId`, `text`, `interject?` | `{ sessionId, messageId, accepted }`; with `interject: true`, an interjection is delivered on a busy session instead of queueing; otherwise it waits in the queue and can be inspected with `listQueuedMessages` |
 | `host.chat.listQueuedMessages` | `sessionId` | `{ sessionId, messages: [{ messageId, text, createdAt, position }] }` |
-| `host.chat.cancelMessage` | `sessionId`, `messageId?` or `all?` | `{ sessionId, cancelled }`; fails with `MESSAGE_NOT_FOUND` when no queued message matches |
+| `host.chat.cancelMessage` | `sessionId`, `messageId?` or `all?` | `{ sessionId, cancelled }`; `cancelled` is the number of removed queued messages; specifying an unmatched `messageId` fails with `MESSAGE_NOT_FOUND` |
 | `host.chat.editMessage` | `sessionId`, `messageId`, `text` | `{ sessionId, messageId, queued, ok }`; edits a queued message (`queued: true`), otherwise edits a persisted user message (`queued: false`; only USER role is allowed, else `MESSAGE_NOT_EDITABLE`) |
 | `host.chat.sendFile` | `sessionId`, `path`, `name?`, `mimeType?`, `text?`, `channel?` | `{ sessionId, messageId, fileName, path, sizeBytes, accepted }`; reads the source file from the given channel and sends it as an attachment |
 | `host.chat.setDraft` | `sessionId?`, `text`, `append` (default false), `at?` (`"cursor"` inserts at the current cursor/selection, replaces the selection if any, cursor stops after the inserted text) | `{ sessionId?, accepted }` |

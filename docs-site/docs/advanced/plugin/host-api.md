@@ -65,9 +65,9 @@ description: "AiVerse 文档「进程侧 host.* 接口」：列出插件进程�
 | `host.chat.listSessions` | `includeSubagents?`（默认 false），`limit?`（默认 50，范围 1–200） | `{ sessions: [...] }` |
 | `host.chat.createSession` | `title?`, `mode?`（`build` / `plan` / `auto`） | `{ session }` |
 | `host.chat.listMessages` | `sessionId`, `limit?`（默认 50，范围 1–200）, `before` / `after`（时间戳，二选一） | `{ sessionId, messages, hasMore }`；单次返回内容总字符超过 1,000,000 时会截断并令 `hasMore: true` |
-| `host.chat.sendMessage` | `sessionId`, `text`, `messageId?`, `attachments?`, `interject?` | `{ sessionId, accepted, messageId? }`；`interject: true` 时目标会话忙碌则作为用户插话搭车送达，否则入队等待；会话忙碌时返回后可通过 `listQueuedMessages` 查询队列 |
+| `host.chat.sendMessage` | `sessionId`, `text`, `interject?` | `{ sessionId, messageId, accepted }`；`interject: true` 时目标会话忙碌则作为用户插话搭车送达，否则入队等待；会话忙碌时返回后可通过 `listQueuedMessages` 查询队列 |
 | `host.chat.listQueuedMessages` | `sessionId` | `{ sessionId, messages: [{ messageId, text, createdAt, position }] }` |
-| `host.chat.cancelMessage` | `sessionId`, `messageId?` 或 `all?` | `{ sessionId, cancelled }`；未匹配到排队消息报 `MESSAGE_NOT_FOUND` |
+| `host.chat.cancelMessage` | `sessionId`, `messageId?` 或 `all?` | `{ sessionId, cancelled }`；`cancelled` 为取消的排队消息数量；指定 `messageId` 未匹配到排队消息报 `MESSAGE_NOT_FOUND` |
 | `host.chat.editMessage` | `sessionId`, `messageId`, `text` | `{ sessionId, messageId, queued, ok }`；优先改排队消息（`queued: true`），否则编辑已落库的用户消息（`queued: false`，仅允许 USER 角色，否则 `MESSAGE_NOT_EDITABLE`） |
 | `host.chat.sendFile` | `sessionId`, `path`, `name?`, `mimeType?`, `text?`, `channel?` | `{ sessionId, messageId, fileName, path, sizeBytes, accepted }`；读取 `channel` 指定的源文件并发送为附件 |
 | `host.chat.setDraft` | `sessionId?`, `text`, `append`（默认 false）, `at?`（`"cursor"` 在当前光标/选区处插入，有选区替换选区，写完光标停插入末尾） | `{ sessionId?, accepted }` |

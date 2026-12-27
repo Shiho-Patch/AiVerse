@@ -131,9 +131,9 @@ Terminal tab ownership, visibility and lifecycle match the [page terminal interf
 | `host.chat.listSessions` | `{includeSubagents?, limit?}` | `{sessions}`; current workspace only, `limit` defaults to 50 with a max of 200 |
 | `host.chat.createSession` | `{title?, mode?}` | `{session}`; `mode` supports `build` / `plan` / `auto` |
 | `host.chat.listMessages` | `{sessionId, limit?, before?, after?}` | `{sessionId, messages, hasMore}`; `before` / `after` are exclusive |
-| `host.chat.sendMessage` | `{sessionId, text, messageId?, attachments?, interject?}` | `{sessionId, accepted, messageId?}`; starts an ordinary AI turn or queues it and needs a live chat page; `interject: true` delivers a user interjection into a busy session |
+| `host.chat.sendMessage` | `{sessionId, text, interject?}` | `{sessionId, messageId, accepted}`; starts an ordinary AI turn or queues it and needs a live chat page; `interject: true` delivers a user interjection into a busy session |
 | `host.chat.listQueuedMessages` | `{sessionId}` | `{sessionId, messages: [{messageId, text, createdAt, position}]}`; inspect the pending queue |
-| `host.chat.cancelMessage` | `{sessionId, messageId?}` or `{sessionId, all: true}` | `{sessionId, cancelled}`; returns `MESSAGE_NOT_FOUND` when no queued message matches |
+| `host.chat.cancelMessage` | `{sessionId, messageId?}` or `{sessionId, all: true}` | `{sessionId, cancelled}`; `cancelled` is the removed count; specifying an unmatched `messageId` returns `MESSAGE_NOT_FOUND` |
 | `host.chat.editMessage` | `{sessionId, messageId, text}` | `{sessionId, messageId, queued, ok}`; edits a queued message (`queued: true`) or a persisted user message (`queued: false`, `MESSAGE_NOT_EDITABLE` when not editable) |
 | `host.chat.sendFile` | `{sessionId, path, name?, mimeType?, text?, channel?}` | `{sessionId, messageId, fileName, path, sizeBytes, accepted}`; reads the source file from the given channel and sends it as an attachment |
 | `host.chat.setDraft` | `{text, sessionId?, append?, at?}` | `{sessionId?, accepted}`; writes the input box, appends when `append` is true, `at: "cursor"` inserts at the current cursor/selection, needs a live chat page |
