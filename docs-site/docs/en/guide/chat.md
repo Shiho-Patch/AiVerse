@@ -8,7 +8,7 @@ This page explains what each button and area of the main interface does.
 
 When you start a new blank conversation, the welcome message appears near the top-center of the page. After you tap the input box at the bottom and the keyboard comes up, the welcome message moves up with the input box, trying to stay between the top title bar and the input box; when the keyboard is dismissed it returns to its original position.
 
-**New conversation entry cards** (**since 1.0.3**): below the welcome message there's a row of clickable quick entry cards; tapping one executes it directly — open the terminal, view Git changes, or fill a frequently used prompt into the input box. Four are preset by default: Open terminal, View Git changes, Write code for me, and Troubleshoot errors. These cards can be added, removed, reordered, enabled/disabled, and given custom icons in **Settings → New conversation entries**, up to six.
+**New conversation entry cards** (**since 1.0.3**): below the welcome message there's a row of clickable quick entry cards; tapping one runs its action — open the terminal, view Git changes, fill a prompt into the input box, open the browser, or open history sessions. Four are preset by default: Open terminal, View Git changes, Write code for me, and Troubleshoot errors. These cards can be added, removed, reordered, enabled/disabled, and given custom icons in **Settings → General Settings → New conversation entries**, up to six.
 
 ## Top Title Bar
 

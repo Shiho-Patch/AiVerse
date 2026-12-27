@@ -40,7 +40,7 @@ Expert mode is coordinated by the Lead (the main brain): it first understands th
 -   Built-in expert roles (research, implementation, review, testing) are available, and you can also define custom roles on the fly; experts discuss with each other directly as equals by id, each reporting to the Lead, and the Lead consolidates.
 -   Permissions are the same level as BUILD: modification operations still pop up for authorization, making it stricter than AUTO.
 -   The read-only `reviewPr` tool, aimed at Expert mode, fetches the changes of a remote GitHub PR (commits, file list, diff) for review; it is registered in the global tool table, so the AI can call it in other modes too — the Git page's "Ask AI to review" uses exactly this.
--   The number of sub-agents running at the same time globally is capped by the limit in "Preferences" (6 by default); when the limit is reached, wait for some to finish before dispatching new tasks.
+-   The number of subagents running at the same time under each parent session is capped by the limit in "Preferences" (20 by default, range 1–100), and the quota is counted per session. Exceeding it rejects a new dispatch with a limit-reached message instead of queuing; wait for running subagents to finish, or stop some with `stop`, before dispatching again.
 
 ## Plugin Modes
 

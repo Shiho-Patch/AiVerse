@@ -35,10 +35,6 @@ Switching workspaces follows the same preference.
 -   **Fixed BUILD / PLAN / AUTO / EXPERT**: every new session starts in that mode, ignoring your last manual switch.
 -   This only affects sessions created afterward; existing sessions keep their current mode.
 
-**Max concurrent subagents** (default 6, integers no less than 1)
-
-Caps how many subagents can run at the same time; beyond the limit you need to wait for running tasks to finish or pause some manually. Raising it lets more subagents run in parallel but consumes more resources.
-
 **Expand reasoning by default** (disabled by default)
 
 When enabled, the reasoning card in an AI reply is expanded by default; when disabled it's collapsed by default and you can expand it manually as needed.
@@ -56,10 +52,6 @@ Controls whether a column of navigation buttons appears on the side while you sc
 Controls how chat history is handled when you remove an external local workspace added via "Add external workspace". When enabled, removing an external local workspace also deletes its sessions and messages; when disabled, only the association is removed and the chat history is kept, so re-adding the same directory later still shows the history.
 
 Deleting the app's built-in workspaces and remote workspaces is not affected by this switch: when you delete them, both the directory and the chat history are removed together.
-
-**Auto-expand reasoning** (disabled by default)
-
-Controls whether a model's reasoning (thinking) cards are expanded by default. When enabled, thinking cards open automatically so you can read the reasoning as it arrives; when disabled, they stay collapsed and you tap to expand the ones you want to read.
 
 ## Input
 
@@ -129,6 +121,6 @@ The total input plus output tokens the autonomous loop may consume, counted cumu
 
 ## Subagents
 
-**Max concurrent subagents** (6 by default, accepts 1–32)
+**Max concurrent subagents** (20 by default, accepts 1–100)
 
-The number of subagents that may run at the same time. When more are requested than the limit allows, the extras wait until a slot frees up. Raise it if you routinely fan out many subagents in parallel and your device can handle the load; lower it to keep things light For everything else about subagents, see [Subagents](https://www.aivapp.cn/en/guide/subagent).
+The maximum number of subagents that may run at the same time under each parent session. The quota is counted per session: filling one session's quota does not affect another session. If a parent session tries to dispatch more subagents than its remaining quota allows, that dispatch fails directly with a limit-reached message instead of queuing; wait for running subagents to finish, or stop some with `stop` first and then create new ones. Raise it if you routinely fan out many subagents in parallel and your device can handle the load; lower it to keep things light. For everything else about subagents, see [Subagents](https://www.aivapp.cn/en/guide/subagent).
