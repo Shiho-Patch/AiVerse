@@ -313,9 +313,12 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # Android lint 独立 job：不依赖测试产物，与单测 / 编译并行，从单测关键路径里摘出去。
+  # Android lint：需要完整 Kotlin 编译（~14 分钟）+ lint 分析（~6 分钟），单独跑要 26 分钟且比 build 还慢；
+  # 又因历史有 216 个 lint error，abortOnError=false 只出报告不阻断 PR，因此默认 PR 不跑，
+  # 仅手动 workflow_dispatch 触发 pr-check 时运行，报告照旧上传 android-lint-report。
   lint:
     name: Android lint
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
