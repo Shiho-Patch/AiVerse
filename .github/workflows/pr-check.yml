@@ -6,7 +6,7 @@ name: PR 检查
 #
 # 结构：build / unit-test（按测试类分成 UNIT_TEST_SHARDS 个分片并行）/ lint / frontend-checks 并行独立跑；
 # gate 汇总各 job 结果，全部成功（或被跳过）才放行。构建完成先签名、签完再上传，不产生未签名中间包。
-# 覆盖率门禁（koverVerify）需要全量测试数据，分片后挪到 nightly-build.yml 的 coverage job。
+# 覆盖率门禁（koverVerify）需要全量测试数据，分片后不在 PR 跑（需要时本地全量跑 koverVerifyUniversalDebug）。
 on:
   # 跟随 PR 自动跑：新建、推新提交、重开都会触发。
   # 只对会进编译/脚本校验的路径生效：纯文档（docs-site、docs、README、*.md 公告）
@@ -236,8 +236,8 @@ jobs:
           PY
 
   # 单元测试（app/src/test 下的 Kotlin 单测）：按测试类权重分成 UNIT_TEST_SHARDS 个分片并行跑。
-  # 每个分片只跑 --tests 过滤出的测试类；-PkoverDisabled=true 关闭插桩（分片覆盖率不完整，
-  # 覆盖率门禁改到 nightly-build.yml 的 coverage job 用全量测试跑）。
+  # 每个分片只跑 --tests 过滤出的测试类；-PkoverDisabled=true 关闭 Kover 插桩省时间
+  # （分片覆盖率不完整，覆盖率门禁不在 PR / nightly 跑，需要时本地全量跑 koverVerifyUniversalDebug）。
   # 只跑 universal debug 变体：单测逻辑与 flavor 无关（flavor 仅影响 abiFilters/assets），
   # 跑全 flavor 6 变体是重复编译，无额外覆盖。
   unit-test:
