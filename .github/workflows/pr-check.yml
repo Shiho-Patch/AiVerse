@@ -20,6 +20,8 @@ on:
       - 'terminal-view/**'
       # 插件 SDK / schema / 示例：host 方法表、页面桥、清单校验都读这里
       - 'plugins/**'
+      # Web UI 类型检查读这里
+      - 'web-ui/**'
       # 迁移/插件/镜像等 CI 校验脚本本体
       - 'scripts/**'
       # 构建配置：改了必须验证能编过
@@ -284,11 +286,51 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # 汇总门禁：等 build / unit-test 都结束后判定。
-  # 仅当两者都成功（或被跳过）时放行，任一失败或被取消则拦截。
+  # 插件工具链 / Web UI 检查：纯 Node，与 Android 构建互不依赖，独立 job 并行跑。
+  # 覆盖 SDK host 契约类型、页面 SDK 类型、示例插件类型、生成物对账、create 插件 CLI 测试、Web UI 类型检查。
+  frontend-checks:
+    name: Plugin & Web UI checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            plugins/package-lock.json
+            web-ui/package-lock.json
+
+      - name: Install plugin toolchain deps
+        run: npm ci --prefix plugins --no-audit --no-fund
+
+      - name: Type-check plugin SDK, page SDK and plugins
+        run: |
+          npm --prefix plugins run typecheck:sdk
+          npm --prefix plugins run typecheck:page-sdk
+          npm --prefix plugins run typecheck:plugins
+
+      # 生成物（aicode.js / aicode-ui-vue.js / ui.css / aicode.d.ts）与源码漂移时失败
+      - name: Check generated page SDK artifacts are in sync
+        run: npm --prefix plugins run check:page-sdk
+
+      - name: Test create-plugin CLI
+        run: npm --prefix plugins run test:create
+
+      - name: Install Web UI deps
+        run: npm ci --prefix web-ui --no-audit --no-fund
+
+      - name: Type-check Web UI
+        run: npm --prefix web-ui run typecheck
+
+  # 汇总门禁：等 build / unit-test / frontend-checks 都结束后判定。
+  # 仅当全部成功（或被跳过）时放行，任一失败或被取消则拦截。
   gate:
-    name: Gate (build + tests + lint)
-    needs: [build, unit-test]
+    name: Gate (build + tests + lint + frontend)
+    needs: [build, unit-test, frontend-checks]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -296,9 +338,10 @@ jobs:
         run: |
           BUILD="${{ needs.build.result }}"
           TEST="${{ needs.unit-test.result }}"
+          FRONTEND="${{ needs.frontend-checks.result }}"
           is_ok() { [ "$1" = "success" ] || [ "$1" = "skipped" ]; }
-          if ! is_ok "$BUILD" || ! is_ok "$TEST"; then
-            echo "::error::构建或单测未通过（build=$BUILD, unit-test=$TEST）"
+          if ! is_ok "$BUILD" || ! is_ok "$TEST" || ! is_ok "$FRONTEND"; then
+            echo "::error::门禁未通过（build=$BUILD, unit-test=$TEST, frontend=$FRONTEND）"
             exit 1
           fi
-          echo "构建与单测均通过（build=$BUILD, unit-test=$TEST）"
+          echo "构建、单测与前端检查均通过（build=$BUILD, unit-test=$TEST, frontend=$FRONTEND）"
