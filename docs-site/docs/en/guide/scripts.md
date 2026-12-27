@@ -22,6 +22,7 @@ Plugins come from third-party developers; make sure you trust the source before 
 | Project tool pages | Project tools drawer on the right |
 | MCP servers | "Settings → MCP servers", following the plugin's on/off state |
 | AI providers | Entries tagged "plugin" under "Settings → AI providers" |
+| Chat modes | The "Plugin modes" group in the mode menu; pair it with the "Mode Manager" plugin to create modes visually on its config page |
 | External session sources | A new source group in the sidebar |
 | Overlay, backup, Shizuku, SSH | Require a separate grant in the plugin detail |
 | Appearance | Style tokens change the radius, opacity and colors of the chat input, bubbles, top bar and sidebar; theme pack plugins can also provide App colors, icons, terminal/editor colors and a chat background |

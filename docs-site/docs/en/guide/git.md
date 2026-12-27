@@ -151,6 +151,18 @@ Displayed in four groups: HEAD, local branches, remote branches, and tags. The c
 
 If the current local branch is named `master` and has no upstream yet, a dialog suggests renaming it to `main` (the default main branch on GitHub and GitLab) the first time you push. You can choose "Rename to main and push", or "Keep master and push".
 
+## Git Worktrees
+
+The Git page itself doesn't manage worktrees; create one from the workspace panel in chat (tap the folder icon above the input field): tap the branch icon on the right of a workspace row → "Create Worktree", then enter a worktree name and branch name (leave the branch empty to use the worktree name). The worktree directory is created under `.worktrees/<name>` in the original workspace and appears in the panel as a separate workspace with a branch icon. You can start new sessions, switch branches and commit inside it; it shares the same Git repository with the original workspace, and files, terminals and the AI in the original workspace can also reach it through `.worktrees/<name>`. Deleting a worktree removes the directory, its chats and any uncommitted changes, but keeps the branch.
+
+Creating a worktree requires:
+
+- The current workspace itself is a Git repository root;
+- The branch must be a new branch not checked out by another worktree — you cannot use the branch the original workspace is on;
+- Local mode requires the container to be initialized, remote mode requires an active SSH connection; external workspaces are not supported yet.
+
+You can also ask the AI to create one directly: say "create a worktree for this feature" in chat, and the AI runs `git worktree add -b <new-branch> .worktrees/<name>` in the original workspace root and appends `.worktrees/` to `.git/info/exclude`. AI creation additionally requires the repository to have at least one commit and `.git` to be a plain directory (not itself a worktree). After it is created, tap the folder icon above the input field to open the workspace panel, find the new branch-icon entry named like `workspace · worktree name`, and tap to switch into it; then open the "Files" tab in the sidebar to view and edit that branch's file tree. See [Chat and Workspace](chat.md) for the full workspace panel operations.
+
 ## Commits
 
 Shows recent commits with a colored branch topology graph. Each entry shows the short hash, author, relative time, commit message, and a marker for the branch or tag it belongs to.

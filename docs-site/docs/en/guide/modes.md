@@ -44,11 +44,21 @@ Expert mode is coordinated by the Lead (the main brain): it first understands th
 
 ## Plugin Modes
 
-In addition to the built-in BUILD / PLAN / AUTO / EXPERT modes, installing and enabling a plugin that declares `contributes.modes` adds a "Plugin modes" group to the mode menu. Selecting a plugin mode lets the plugin define its name, icon, system prompt, and tool allow/deny lists, while permissions are still evaluated using its base mode (`build` / `plan` / `expert`; `auto` is not allowed).
+In addition to the built-in BUILD / PLAN / AUTO / EXPERT modes, installing and enabling a plugin that declares `contributes.modes` adds a "Plugin modes" group to the mode menu. Selecting a plugin mode lets the plugin define its name, icon, system prompt, and tool allow/deny lists, while permissions are still evaluated using its base mode (`build` / `plan` / `expert`; `auto` is not allowed). The mode menu itself is only for switching and has no create entry; custom modes are created on the plugin's config page.
 
-- Official example `aiverse.mode-manager`: use its plugin config page to visually add, edit, or delete modes and change their name, icon, base permission mode, prompt, and tool filters. Saving writes the plugin's own `data://modes.json`; reopening the mode menu or sending the next message applies the changes.
+### Create Custom Modes with Mode Manager
+
+The official "Mode Manager" plugin (`aiverse.mode-manager`) includes a visual editor for adding, editing and deleting modes without writing a manifest:
+
+1. Open "Settings → Plugins → Plugin store", search for and install "Mode Manager", then turn on its enable switch in the "Installed" list.
+2. Go back to "Settings → Plugins → Installed", tap "Mode Manager", and switch to the "Plugin config" segmented tab at the top of its detail page.
+3. On the config page, tap "Add mode" and fill in the name, icon name (such as `shield`, `file`, `activity`, `code`), base permission mode (`build`, `plan` or `expert`), system prompt, and optional tool allow/deny lists. An empty allow list means no restriction; the deny list always applies. Each plugin can add up to 16 modes.
+4. Tap "Save", return to chat and tap the mode button on the left of the input field — the new or modified mode appears in the "Plugin modes" group. Reopen the menu or send the next message to apply it; no plugin reinstall is needed.
+
+It ships with three sample modes — "Code Review" (read-only `plan`), "Documentation" (`build`) and "Test & Fix" (`build`) — which you can use as-is, edit or delete in the config page. Switching plugin modes mid-run follows the same rules as built-in modes.
+
 - Official example `aiverse.research-mode`: provides a read-only "Deep Research" mode and demonstrates a static, runtime-free mode-only plugin.
-- Disabling or uninstalling the plugin removes its modes from the menu. If a session's stored plugin mode can no longer be found, the session falls back to its saved base permission mode.
+- Configuration is written to the plugin's own `data://modes.json` and saved with the plugin data. Disabling or uninstalling the plugin removes its modes from the menu; if a session's stored plugin mode can no longer be found, the session falls back to its saved base permission mode.
 
 ## The AI Can Also Request a Switch
 
