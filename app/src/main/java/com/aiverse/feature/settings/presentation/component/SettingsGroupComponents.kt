@@ -36,6 +36,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.Dp
+import com.aiverse.core.theme.LocalGlobalBackgroundActive
 import com.aiverse.core.ui.ChevronRotationStyle
 import com.aiverse.core.ui.ExpandableChevronIcon
 import com.aiverse.core.ui.pressScale
@@ -138,7 +139,9 @@ internal val LocalSettingsBackdropActive = compositionLocalOf { false }
 @Composable
 private fun settingsCardColor(): Color {
     val semantic = MaterialTheme.semanticColors
-    return if (LocalSettingsBackdropActive.current && LocalSurfaceGlassStyle.current) {
+    val showThrough = LocalGlobalBackgroundActive.current ||
+        (LocalSettingsBackdropActive.current && LocalSurfaceGlassStyle.current)
+    return if (showThrough) {
         semantic.cardSurface.copy(alpha = 0.86f)
     } else {
         glassOr(semantic.surfaceGlass, semantic.cardSurface)

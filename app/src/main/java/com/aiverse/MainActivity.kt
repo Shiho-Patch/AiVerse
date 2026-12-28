@@ -94,6 +94,7 @@ import com.aiverse.core.theme.AIEditorTheme
 import com.aiverse.core.theme.AppThemePreset
 import com.aiverse.core.theme.FileTreeDisplayPrefs
 import com.aiverse.core.theme.LocalChatPanelOpacity
+import com.aiverse.core.theme.LocalGlobalBackgroundActive
 import com.aiverse.core.theme.pluginDrawerBackground
 import com.aiverse.core.theme.UIDensity
 import com.aiverse.core.ui.BetaWatermark
@@ -749,6 +750,23 @@ fun AppNavigation(
     val workspaceViewModel: WorkspaceViewModel = hiltViewModel()
     val projectToolsViewModel: ProjectToolsViewModel = hiltViewModel()
 
+    // 全局背景图：默认开启，开启后侧边栏会话与设置页卡片也让背景图透出。
+    val globalDisplayEnabled by settingsViewModel.globalDisplayEnabled.collectAsStateWithLifecycle()
+    val globalBgImagePath by settingsViewModel.backgroundImagePath.collectAsStateWithLifecycle()
+    val globalBgMask by settingsViewModel.backgroundAlpha.collectAsStateWithLifecycle()
+    val globalBgMode by settingsViewModel.backgroundMode.collectAsStateWithLifecycle()
+    val globalBgPortraitHeight by settingsViewModel.backgroundPortraitHeight.collectAsStateWithLifecycle()
+    val globalBgThemeMode by settingsViewModel.themeMode.collectAsStateWithLifecycle()
+    val globalPluginBgPath by (pluginThemeRepository?.backgroundPath ?: kotlinx.coroutines.flow.flowOf(null)).collectAsStateWithLifecycle(initialValue = null)
+    val globalPluginBgOpacity by (pluginThemeRepository?.backgroundOpacity ?: kotlinx.coroutines.flow.flowOf(null)).collectAsStateWithLifecycle(initialValue = null)
+    val globalBgPath = globalPluginBgPath ?: globalBgImagePath
+    val globalBackgroundActive = globalDisplayEnabled && globalBgPath != null
+    val globalBgDarkTheme = when (globalBgThemeMode) {
+        AppThemeMode.AUTO -> isSystemInDarkTheme()
+        AppThemeMode.DARK -> true
+        AppThemeMode.LIGHT -> false
+    }
+
     // Web 发消息桥：注册 ViewModel 的发送回调，Activity 销毁时解绑。
     DisposableEffect(agentViewModel) {
         val unbind = webMessageBridge.registerSender { sessionId, content ->
@@ -1396,7 +1414,7 @@ fun AppNavigation(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.background)
+                        .background(if (globalBackgroundActive) Color.Transparent else MaterialTheme.colorScheme.background)
                         .onSizeChanged { rowWidthPx = it.width }
                 ) {
                     Row(modifier = Modifier.fillMaxSize()) {
@@ -1420,15 +1438,17 @@ fun AppNavigation(
                                 AppThemeMode.DARK -> true
                                 AppThemeMode.LIGHT -> false
                             }
-                            ChatBackground(
-                                backgroundPath = pluginBgPath ?: chatBgPath,
-                                mask = chatBgMask,
-                                mode = if (pluginBgPath != null) com.aiverse.feature.settings.data.repository.BackgroundMode.COVER_CROP else chatBgMode,
-                                portraitHeight = chatBgPortraitHeight,
-                                isDarkTheme = chatBgDarkTheme,
-                                sharedBitmap = if (pluginBgPath != null) pluginBackgroundBitmap else null,
-                                imageAlpha = if (pluginBgPath != null) (pluginBgOpacity ?: 0.15f) else 1f
-                            )
+                            if (!globalBackgroundActive) {
+                                ChatBackground(
+                                    backgroundPath = pluginBgPath ?: chatBgPath,
+                                    mask = chatBgMask,
+                                    mode = if (pluginBgPath != null) BackgroundMode.COVER_CROP else chatBgMode,
+                                    portraitHeight = chatBgPortraitHeight,
+                                    isDarkTheme = chatBgDarkTheme,
+                                    sharedBitmap = if (pluginBgPath != null) pluginBackgroundBitmap else null,
+                                    imageAlpha = if (pluginBgPath != null) (pluginBgOpacity ?: 0.15f) else 1f
+                                )
+                            }
                             // 插件「待升级」提示条数据源：进程级单例，启动时已在 onCreate 触发 refresh()。
                             val pendingPluginUpdates by pluginUpdateNotifier.pending.collectAsStateWithLifecycle()
                             CompositionLocalProvider(
@@ -1825,9 +1845,22 @@ fun AppNavigation(
 
     CompositionLocalProvider(
         LocalOnboardingTargetRegistry provides onboardingRegistry,
-        LocalImageViewer provides drawerImageViewerState
+        LocalImageViewer provides drawerImageViewerState,
+        LocalGlobalBackgroundActive provides globalBackgroundActive
     ) {
     Box(modifier = Modifier.fillMaxSize()) {
+    // 全局背景图层：只铺在最底层，侧边栏、设置页等表面按需透明即可透出底图。
+    if (globalBackgroundActive) {
+        ChatBackground(
+            backgroundPath = globalBgPath,
+            mask = globalBgMask,
+            mode = if (globalPluginBgPath != null) BackgroundMode.COVER_CROP else globalBgMode,
+            portraitHeight = globalBgPortraitHeight,
+            isDarkTheme = globalBgDarkTheme,
+            sharedBitmap = if (globalPluginBgPath != null) pluginBackgroundBitmap else null,
+            imageAlpha = if (globalPluginBgPath != null) (globalPluginBgOpacity ?: 0.15f) else 1f
+        )
+    }
     // 文件树里点开的图片/音视频走这个查看器/播放器；聊天面板自带一套，两层互不影响。
     // 三个宿主都注入文件操作菜单 slot：仅当请求 origin == FILE_TREE 时右上三点才弹出（聊天/Markdown 不受影响）。
     // slot 内部弹 ViewerFileActionSheet，复用 agentViewModel 的文件操作回调；动作只关 sheet，
@@ -1924,7 +1957,11 @@ fun AppNavigation(
                     drawerShape = RectangleShape,
                     // 外层 sheet 优先跟随插件声明的 drawerColor：带透明度时半透明效果不会被外层不透明底色盖住；
                     // 无插件声明时回退页面背景。内层抽屉内容取色与这里保持一致。
-                    drawerContainerColor = pluginDrawerBackground(settingsPageBackground()),
+                    drawerContainerColor = if (globalBackgroundActive) {
+                        pluginDrawerBackground(Color.Transparent)
+                    } else {
+                        pluginDrawerBackground(settingsPageBackground())
+                    },
                     drawerTonalElevation = 0.dp,
                     // 底部导航栏留白已由抽屉内容的 imeInset 垫一次（ChatDrawer.kt），sheet 默认
                     // windowInsets（Vertical + Start）再垫一份会让侧栏底部空出两份导航栏高度；

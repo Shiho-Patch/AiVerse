@@ -407,6 +407,8 @@ fun SettingsScreen(
     val backgroundPortraitHeight by viewModel.backgroundPortraitHeight.collectAsStateWithLifecycle()
     val settingsBackgroundImagePath by viewModel.settingsBackgroundImagePath.collectAsStateWithLifecycle()
     val settingsBackgroundEnabled by viewModel.settingsBackgroundEnabled.collectAsStateWithLifecycle()
+    val globalDisplayEnabled by viewModel.globalDisplayEnabled.collectAsStateWithLifecycle()
+    val globalBackgroundActive = com.aiverse.core.theme.LocalGlobalBackgroundActive.current
     // 背景预览要与聊天页一致，需知道当前是否暗色主题（决定额外压暗那一层）。
     val darkTheme = when (themeMode) {
         AppThemeMode.AUTO -> isSystemInDarkTheme()
@@ -874,13 +876,13 @@ fun SettingsScreen(
         )
     }
 
-    // 设置页背景：开关打开才铺（老用户默认关，观感不变）；没设专用图就沿用聊天页那张。
-    val settingsBackdropPath = if (settingsBackgroundEnabled) {
+    // 设置页背景：全局显示开启时始终铺图（优先设置页专用图）；关闭时沿用原「在设置页也显示背景」开关。
+    val settingsBackdropPath = if (globalBackgroundActive || settingsBackgroundEnabled) {
         settingsBackgroundImagePath ?: backgroundImagePath
     } else {
         null
     }
-    val backdropActive = settingsBackdropPath != null
+    val backdropActive = settingsBackdropPath != null || globalBackgroundActive
     val glassChrome = glassTopBarActive()
     // 玻璃顶栏要真有东西可糊：设置页背景关着时也退到聊天页壁纸，只铺在顶栏这一条里，不动整页观感。
     val barBackdropPath = settingsBackdropPath ?: if (glassChrome) backgroundImagePath else null
@@ -888,7 +890,8 @@ fun SettingsScreen(
     val backdropBitmap = rememberChatBackgroundBitmap(barBackdropPath)
 
     Box(modifier = Modifier.fillMaxSize()) {
-    if (backdropActive) {
+    // 全局显示已由外层统一铺底图；仅设置页专用图需要在此再覆盖一层。
+    if (backdropActive && (!globalBackgroundActive || settingsBackgroundImagePath != null)) {
         ChatBackground(
             backgroundPath = settingsBackdropPath,
             mask = backgroundAlpha,
@@ -2523,6 +2526,8 @@ fun SettingsScreen(
             settingsImagePath = settingsBackgroundImagePath,
             settingsEnabled = settingsBackgroundEnabled,
             onToggleSettingsEnabled = { viewModel.setSettingsBackgroundEnabled(it) },
+            globalDisplayEnabled = globalDisplayEnabled,
+            onToggleGlobalDisplay = { viewModel.setGlobalDisplayEnabled(it) },
             onPickSettingsImage = { viewModel.setSettingsBackgroundImage(it) },
             onRemoveSettingsImage = { viewModel.clearSettingsBackgroundImage() },
             onDismiss = { showBackgroundSheet = false }

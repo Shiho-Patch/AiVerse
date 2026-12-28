@@ -153,8 +153,9 @@ In **Settings → New conversation entries** (under General Settings on the Sett
 
 **Appearance → Background image** manages two images:
 
--   **Chat background**: pick one from the system gallery; it sits under the chat page content only, and the mask strength controls readability.
--   **Settings background** (**since 1.0.7**): the lower half of the same sheet has a "Show background in settings" switch, off by default so existing users keep their current look. Once on, every settings page is filled with the image and the cards turn translucent so the image shows through.
+-   **Chat background**: pick one from the system gallery; it sits at the bottom layer of the app, and the mask strength controls readability.
+-   **Global display**: the same sheet adds a "Global display" switch, on by default. When a background image is set, the sidebar session list and settings cards turn translucent so the image shows through instead of being covered by opaque cards; when off, the image appears only on the chat page (and on settings pages when enabled separately below).
+-   **Settings background** (**since 1.0.7**): the lower half of the same sheet has a "Show background in settings" switch, off by default so existing users keep their current look. Once on, every settings page is filled with the image and the cards turn translucent so the image shows through. When global display is on, settings pages automatically get the background without turning this switch on.
 -   **Settings-only image** (**since 1.0.7**): import a second image used only by settings pages; the two files are stored separately and never overwrite each other. Without one, settings pages reuse the chat image.
 -   **Display mode** (**since 1.0.3**): fill and crop (default), fit entirely, or bottom portrait with a clean top area.
 -   **Portrait height** (only for bottom portrait, **since 1.0.3**): 20% to 80% of the screen, 45% by default.

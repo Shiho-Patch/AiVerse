@@ -979,6 +979,8 @@
     <string name="settings_background_mode_cover_fit">Fit</string>
     <string name="settings_background_mode_portrait">Bottom portrait</string>
     <string name="settings_background_portrait_height">Portrait height</string>
+    <string name="settings_background_global_display">Global display</string>
+    <string name="settings_background_global_display_desc">Show the background image behind sidebar sessions and settings cards</string>
     <string name="settings_background_pages">Settings pages</string>
     <string name="settings_background_in_settings">Show background in settings</string>
     <string name="settings_background_in_settings_desc">Fills every settings page with the image; off by default</string>

@@ -796,6 +796,10 @@ class SettingsViewModel @Inject constructor(
     internal val _settingsBackgroundEnabled = MutableStateFlow(false)
     val settingsBackgroundEnabled: StateFlow<Boolean> = _settingsBackgroundEnabled.asStateFlow()
 
+    /** 全局显示开关：开启后侧边栏会话与设置页卡片也显示背景图。 */
+    internal val _globalDisplayEnabled = MutableStateFlow(true)
+    val globalDisplayEnabled: StateFlow<Boolean> = _globalDisplayEnabled.asStateFlow()
+
     /** 当前完整外观配置（主题包槽位 + 个人背景 + 配色来源），供主题包设置面板预览与选择。 */
     internal val _appearanceConfiguration = MutableStateFlow(AppearanceConfiguration.Default)
     val appearanceConfiguration: StateFlow<AppearanceConfiguration> = _appearanceConfiguration.asStateFlow()
