@@ -103,7 +103,8 @@ class PluginModeStore @Inject constructor(
                 if (result.any { it.localId == localId }) return@forEachIndexed
                 val name = parseLocalized(obj["name"]) ?: return@forEachIndexed
                 val description = parseLocalized(obj["description"]) ?: LocalizedText.single("")
-                val icon = obj["icon"]?.toStringRaw()?.trim()?.takeIf { ICON.matches(it) } ?: "sliders"
+                // 配置页清空图标时写入空串或省略字段，表示不显示图标；不能回退默认图标。
+                val icon = obj["icon"]?.toStringRaw()?.trim()?.takeIf { ICON.matches(it) }.orEmpty()
                 val baseMode = CustomMode.baseModeFromWire(obj["baseMode"]?.toStringRaw())
                     ?: return@forEachIndexed
                 val prompt = obj["prompt"]?.toStringRaw()?.takeIf { it.length <= MAX_PROMPT_CHARS }.orEmpty()

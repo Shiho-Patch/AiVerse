@@ -22,9 +22,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -888,7 +888,10 @@ internal fun ChatInputBar(
                                     ) {
                                         Column(
                                             modifier = Modifier
-                                                .width(IntrinsicSize.Min)
+                                                .widthIn(
+                                                    min = menuTokens.scale(168),
+                                                    max = menuTokens.scale(280)
+                                                )
                                                 .heightIn(max = 360.dp)
                                                 .verticalScroll(rememberScrollState())
                                                 .padding(vertical = 4.dp)
@@ -929,7 +932,9 @@ internal fun ChatInputBar(
                                                             MaterialTheme.colorScheme.onSecondaryContainer
                                                         } else {
                                                             MaterialTheme.colorScheme.onSurface
-                                                        }
+                                                        },
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis
                                                     )
                                                     if (selected) {
                                                         Spacer(Modifier.width(Spacing.xs))
@@ -943,11 +948,14 @@ internal fun ChatInputBar(
                                                 }
                                             }
                                             if (customModes.isNotEmpty()) {
-                                                Text(
-                                                    text = stringResource(R.string.mode_plugin_section),
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                                // 内置模式与插件自定义模式之间用一条分隔线区分，不再占用分组标题；
+                                                // 没有插件模式时不渲染这条线。
+                                                Box(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .padding(horizontal = 12.dp, vertical = 4.dp)
+                                                        .height(1.dp)
+                                                        .background(MaterialTheme.colorScheme.outlineVariant)
                                                 )
                                                 customModes.forEach { custom ->
                                                     val selected = currentCustomMode?.key == custom.key
@@ -974,17 +982,19 @@ internal fun ChatInputBar(
                                                             .padding(horizontal = 12.dp, vertical = 8.dp),
                                                         verticalAlignment = Alignment.CenterVertically
                                                     ) {
-                                                        Icon(
-                                                            imageVector = resolvePluginBuiltinIcon(custom.icon),
-                                                            contentDescription = null,
-                                                            tint = if (selected) {
-                                                                MaterialTheme.colorScheme.onSecondaryContainer
-                                                            } else {
-                                                                MaterialTheme.colorScheme.onSurfaceVariant
-                                                            },
-                                                            modifier = Modifier.size(14.dp)
-                                                        )
-                                                        Spacer(Modifier.width(Spacing.xs))
+                                                        if (custom.icon.isNotBlank()) {
+                                                            Icon(
+                                                                imageVector = resolvePluginBuiltinIcon(custom.icon),
+                                                                contentDescription = null,
+                                                                tint = if (selected) {
+                                                                    MaterialTheme.colorScheme.onSecondaryContainer
+                                                                } else {
+                                                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                                                },
+                                                                modifier = Modifier.size(14.dp)
+                                                            )
+                                                            Spacer(Modifier.width(Spacing.xs))
+                                                        }
                                                         Text(
                                                             text = custom.displayName(modeLanguageTag),
                                                             style = MaterialTheme.typography.labelMedium,
@@ -992,7 +1002,9 @@ internal fun ChatInputBar(
                                                                 MaterialTheme.colorScheme.onSecondaryContainer
                                                             } else {
                                                                 MaterialTheme.colorScheme.onSurface
-                                                            }
+                                                            },
+                                                            maxLines = 1,
+                                                            overflow = TextOverflow.Ellipsis
                                                         )
                                                         if (selected) {
                                                             Spacer(Modifier.width(Spacing.xs))
