@@ -56,6 +56,10 @@ GH_REPO = os.environ.get("GH_REPO", "yhdmgf/AiVerse")
 GITEE_OWNER = os.environ.get("GITEE_OWNER", "yhdmgf")
 GITEE_REPO = os.environ.get("GITEE_REPO", "aiverse")
 GITEE_TOKEN = os.environ.get("GITEE_TOKEN", "")
+if not GITEE_TOKEN:
+    _sync_git_url = os.environ.get("SYNC_GIT_URL", "")
+    if _sync_git_url:
+        GITEE_TOKEN = urllib.parse.urlsplit(_sync_git_url).password or ""
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "")
 GITHUB_DOWNLOAD_PROXIES = [
     p.strip()
@@ -531,8 +535,10 @@ def main() -> int:
                     else:
                         try:
                             gitee_patch(f"/releases/{release_id}", {
+                                "tag_name": tag,
                                 "name": desired_name,
                                 "body": desired_body,
+                                "prerelease": bool(rel.get("prerelease")),
                             })
                             print(f"  [更新公告] {tag}")
                             existing["name"] = desired_name
