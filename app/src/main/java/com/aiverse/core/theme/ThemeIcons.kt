@@ -103,7 +103,7 @@ private const val MAX_THEME_ICON_EDGE = 256
 
 suspend fun loadThemeIconBitmap(context: Context, file: File): ImageBitmap? = withContext(Dispatchers.IO) {
     try {
-        val privateRoot = context.filesDir.canonicalFile.resolve("aiverse").toPath()
+        val privateRoot = context.filesDir.canonicalFile.resolve("appearance-packs").toPath()
         val asset = file.canonicalFile
         if (!asset.toPath().startsWith(privateRoot) || !asset.isFile || asset.length() !in 1..MAX_THEME_ICON_BYTES) {
             return@withContext null
