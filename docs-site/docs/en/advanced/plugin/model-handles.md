@@ -10,7 +10,7 @@ A handle only stores "provider + model + default prompt/params" and **never stor
 
 ## Declare it in the manifest
 
-Declare `contributes.modelAccess` with a purpose in `plugin.json`; see the [manifest reference](/en/advanced/plugin/manifest#modelaccess). The install preview warns that requests count against that provider's usage; without the declaration calls return `MODEL_ACCESS_NOT_DECLARED`.
+Declare `contributes.modelAccess` with a purpose in `plugin.json`; see the [manifest reference](/en/advanced/plugin/manifest#contribution-types). The install preview warns that requests count against that provider's usage; without the declaration calls return `MODEL_ACCESS_NOT_DECLARED`.
 
 ## Page and process interfaces
 

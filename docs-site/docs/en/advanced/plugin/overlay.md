@@ -8,7 +8,7 @@ A system overlay is a host-managed Android floating window whose page is still H
 
 ## Declaration
 
-Use `contributes.overlay` to declare the purpose and surface; fields, size ranges and count limits are in the [manifest reference](/en/advanced/plugin/manifest#overlay). At most 8 plugin overlay windows may exist at once, windows cannot go fullscreen and are not guaranteed to cover secure screens.
+Use `contributes.overlay` to declare the purpose and surface; fields, size ranges and count limits are in the [manifest reference](/en/advanced/plugin/manifest#contribution-types). At most 8 plugin overlay windows may exist at once, windows cannot go fullscreen and are not guaranteed to cover secure screens.
 
 ## Authorization
 
