@@ -1422,7 +1422,8 @@ fun AppNavigation(
                             }
                             ChatBackground(
                                 backgroundPath = pluginBgPath ?: chatBgPath,
-                                mask = chatBgMask,
+                                // 主题包背景的不透明度已由主题自身 opacity 控制，不再叠加个人背景蒙版。
+                                mask = if (pluginBgPath != null) 0f else chatBgMask,
                                 mode = if (pluginBgPath != null) com.aiverse.feature.settings.data.repository.BackgroundMode.COVER_CROP else chatBgMode,
                                 portraitHeight = chatBgPortraitHeight,
                                 isDarkTheme = chatBgDarkTheme,
