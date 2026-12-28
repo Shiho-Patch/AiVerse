@@ -11,14 +11,14 @@ variables:
     - SYNC_GIT_URL
 stages:
   - name: sync
-    displayName: 同步代码
+    displayName: 同步代码与 Release
     strategy: naturally
     trigger: auto
     steps:
-      - step: build@nodejs
+      - step: build@python
         name: sync_from_github
-        displayName: 从 GitHub 拉取并推送到 Gitee
-        nodeVersion: 14.16.0
+        displayName: 从 GitHub 拉取代码、Tag、Release 公告与 APK
+        pythonVersion: '3.12'
         commands:
           - set -eu
           - git config user.name "yhdmgf"
@@ -28,3 +28,10 @@ stages:
           - git fetch github main --tags --force || (git remote set-url github https://ghproxy.net/https://github.com/yhdmgf/AiVerse.git && git fetch github main --tags --force)
           - git reset --hard github/main
           - git push "${SYNC_GIT_URL}" HEAD:main --force --tags
+          - GITEE_TOKEN=$(python3 -c 'import os,urllib.parse; print(urllib.parse.urlsplit(os.environ["SYNC_GIT_URL"]).password)')
+          - export GITEE_TOKEN
+          - export GITHUB_DOWNLOAD_PROXY="https://gh-proxy.com/,https://ghproxy.net/"
+          - export GH_REPO="yhdmgf/AiVerse"
+          - export GITEE_OWNER="yhdmgf"
+          - export GITEE_REPO="aiverse"
+          - python3 scripts/sync-gitee-releases.py --all
