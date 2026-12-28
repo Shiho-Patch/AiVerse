@@ -296,7 +296,7 @@ A config page can override manifest defaults through the existing page bridge by
 }
 ```
 
-`file` is a theme JSON relative to the ZIP root; 1–8 items, each with a unique `id`. Theme packs only provide App colors, icons, terminal colors, editor colors and a chat background. They need no `runtime` and request no extra permission; declaring themes makes the manifest a theme-only plugin, so it cannot include `runtime`, `configPage` or any other `contributes` entry. After installing and enabling, the user selects them in the **Theme pack** group of **Settings → Appearance**. See the [theme pack manifest](./manifest#theme-packs) for fields and image limits.
+`file` is a theme JSON relative to the ZIP root; 1–8 items, each with a unique `id`. Theme packs only provide App colors, icons, terminal colors, editor colors and a background image. They need no `runtime` and request no extra permission; declaring themes makes the manifest a theme-only plugin, so it cannot include `runtime`, `configPage` or any other `contributes` entry. After installing and enabling, the user selects them on the **Theme packs** page under **Settings → Appearance → Customization**. See the [theme pack manifest](./manifest#theme-packs) for fields and image limits.
 
 ## styleTokens and configPage
 

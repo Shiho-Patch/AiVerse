@@ -82,7 +82,7 @@ Field rules:
 Slot enum `ThemePackSlot`: `APP` (app accent palette), `ICONS` (icon overrides and icon colors), `TERMINAL` (terminal palette), `EDITOR` (editor palette), `BACKGROUND` (background image) — `icons`, `glyphs` and `iconColors` together provide the `ICONS` slot.
 
 - Only themes from **enabled** plugins appear in the list (sorted by `spec.name`). Disabling, uninstalling or updating invalidates old selections whose `revision` no longer matches.
-- The host's Appearance → Plugin theme packs panel supports **independent per-slot selection**; a plugin may supply only some slots. A theme pack's plugin detail switch applies all slots it supplies.
+- The **Settings → Appearance → Customization → Theme packs** page supports **independent per-slot selection**; a plugin may supply only some slots. A theme pack's plugin detail switch applies all slots it supplies.
 - After selection the host copies the theme JSON and assets into a prepared directory and records `installRevision`; active terminal/editor palettes and background image (including opacity) come from the current slot selection and plugin generation.
 - The SDK has no host method to select a theme pack; users enable and choose themes in Settings.
 - Theme loading does no runtime process call, so `contributes.themes` needs no `runtime`; themes are an exclusive contribution and cannot share a manifest with process-backed or other contributions — a pure theme plugin declares only `contributes.themes`.
