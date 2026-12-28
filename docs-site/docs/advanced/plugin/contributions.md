@@ -134,7 +134,7 @@ description: "AiVerse 文档「贡献与授权声明」：介绍插件清单中 
 | `handler` | 是 | 进程 handler 名 |
 | `mode` | 否 | `observe`（默认）、`transform`、`review`；**必须与事件所属模式完全一致** |
 
-详细载荷、返回值与超时见 [hooks：35 个事件](./hooks#hooks-35-个事件)。`backup.*` 事件必须同时声明 `contributes.backup`。
+详细载荷、返回值与超时见[生命周期 Hooks](./hooks)。`backup.*` 事件必须同时声明 `contributes.backup`。
 
 ### 7. mcp —— MCP 服务器
 

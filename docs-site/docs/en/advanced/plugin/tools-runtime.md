@@ -8,7 +8,7 @@ AI tools let the model call a plugin's own code, and the same runtime answers ho
 
 ## Declaring tools
 
-Declare `handler` and `inputSchema` under `contributes.tools` and provide a `runtime`; field syntax is in [tool manifest](/en/advanced/plugin/manifest#tools).
+Declare `handler` and `inputSchema` under `contributes.tools` and provide a `runtime`; field syntax is in [tool manifest](/en/advanced/plugin/manifest#contribution-types).
 
 `inputSchema` points at a packaged JSON file such as `schemas/echo.input.json`:
 
@@ -214,7 +214,7 @@ After declaring `sessionSources`, the plugin process maintains the sidebar sessi
 
 The upstream alias `host.sessions.upsert` adds or replaces the listed sessions by `sessionId` while preserving other sessions, and `host.sessions.replaceAll` maps to full-replacement `setSessions`; `remove`, `setLoading`, `setError` and `setThinking` map to the corresponding `host.sessionSource.*` methods. `host.workspaces.*` and `host.workflows.readAttachment` are backed by the plugin execution backend and workflow attachment subsystems.
 
-Handler parameters, return shapes and session fields are in the [external session source protocol](/en/advanced/plugin/session#session-source-protocol).
+Handler parameters, return shapes and session fields are in the [external session source protocol](/en/advanced/plugin/session#external-session-source-protocol).
 
 #### Native structured questions (process only)
 
@@ -396,7 +396,7 @@ Long-running services (a local provider or file watcher, for example) should set
 }
 ```
 
-`app.started` fires once when the main app process finishes starting, so provide a manual entry when something must run immediately after install. The handler should return soon after initialization while the service keeps running in the process; payload and timeout rules are in [hooks](/en/advanced/plugin/hooks#execution-order-and-timeouts). When the container is not initialized or node/python is missing the hook fails and is logged, and later tool or hook calls still start the process on demand.
+`app.started` fires once when the main app process finishes starting, so provide a manual entry when something must run immediately after install. The handler should return soon after initialization while the service keeps running in the process; payload and timeout rules are in [hooks](/en/advanced/plugin/hooks#hooks-35-events). When the container is not initialized or node/python is missing the hook fails and is logged, and later tool or hook calls still start the process on demand.
 
 ## Security boundaries
 

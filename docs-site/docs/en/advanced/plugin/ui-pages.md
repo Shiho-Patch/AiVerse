@@ -20,15 +20,15 @@ All three share one bridge and one theme; they differ in where the entry sits an
 
 ### Workspace tools
 
-Declare `pageFile` with `contributes.workspaceTools` per [workspace tool fields](/en/advanced/plugin/manifest#workspacetools). Users add it in the right-side project tool drawer, open the page and trigger the actions it offers.
+Declare `pageFile` with `contributes.workspaceTools` per [workspace tool fields](/en/advanced/plugin/manifest#contribution-types). Users add it in the right-side project tool drawer, open the page and trigger the actions it offers.
 
 Use `aicode.bash` for short commands and a shared terminal for long-running work; see [commands and terminal](#commands-and-terminal).
 
 ### Slot entries
 
-`contributes.uiEntries` attaches pages or actions to fixed host positions. `page` opens HTML, `handler` calls the runtime's `ui.invoke`; slot values, entry counts and combination rules are in [slot fields](/en/advanced/plugin/manifest#uientries). `backup.data` is a data slot for the backup page: it appears under "Choose data to export" after backup permission is granted and participates in export/restore; see [backup and restore events](/en/advanced/plugin/hooks#backup-and-restore-events).
+`contributes.uiEntries` attaches pages or actions to fixed host positions. `page` opens HTML, `handler` calls the runtime's `ui.invoke`; slot values, entry counts and combination rules are in [slot fields](/en/advanced/plugin/manifest#contribution-types). `backup.data` is a data slot for the backup page: it appears under "Choose data to export" after backup permission is granted and participates in export/restore; see [backup and restore events](/en/advanced/plugin/hooks#hooks-35-events).
 
-Actions in `editor.selection.menu` may declare `when` to show only for certain file extensions or names; JSON formatting, for example, only appears for `.json` / `.jsonc` files. Filter fields are in [slot fields](/en/advanced/plugin/manifest#uientries), and actions without `when` always show.
+Actions in `editor.selection.menu` may declare `when` to show only for certain file extensions or names; JSON formatting, for example, only appears for `.json` / `.jsonc` files. Filter fields are in [slot fields](/en/advanced/plugin/manifest#contribution-types), and actions without `when` always show.
 
 Action entries may set `confirm: true` to ask before running. When a handler returns `{message: "..."}` the host shows a toast; failures should throw and the SDK converts them into a JSON-RPC error. Action `args` carry `entryId`, `slot`, plus whatever the slot provides: `sessionId`, `path`, `isDirectory`, `selection`, `language`, `lineStart`, `lineEnd`. Editor selection actions additionally carry `startColumn`, `endColumn`, `selectionTruncated`, `editorSessionId`, `documentVersion`, and the document's `lineCount`, `dirty`, `documentText`; `documentText` is the whole current editor buffer (possibly including unsaved edits) and is omitted with `documentTruncated: true` above 1M characters. Handlers may call `host.*`.
 
@@ -55,7 +55,7 @@ Entries appear right after install and disappear when the plugin is disabled or 
 
 ### Plugin configuration pages
 
-Point `configPage` at the page per [configuration page fields](/en/advanced/plugin/manifest#configpage).
+Point `configPage` at the page per [configuration page fields](/en/advanced/plugin/manifest#contribution-types).
 
 The configuration page only appears in the plugin detail under **Settings → Plugins**, switched by a segmented control alongside native items such as enable and uninstall, and never mixes into the settings main menu. It fits API keys, switches and options, and loads only when the plugin is enabled and the configuration tab is first opened; scripts never run early while the native tab is showing. Disabling, uninstalling or replacing the install invalidates the old page bridge and cancels its in-flight tasks, file subscriptions and model streams; after re-enabling, reopen the page, since the old bridge never regains authorization.
 

@@ -10,7 +10,7 @@ Shizuku runs Android system commands and needs a plugin-level grant of its own; 
 
 ### Declaration and authorization
 
-Fill in a `purpose` under `contributes.shizuku`; field limits are in the [manifest reference](/en/advanced/plugin/manifest#shizuku). A declaration never grants permission by itself; execution requires:
+Fill in a `purpose` under `contributes.shizuku`; field limits are in the [manifest reference](/en/advanced/plugin/manifest#contribution-types). A declaration never grants permission by itself; execution requires:
 
 - the Shizuku service running;
 - the app holding Shizuku's system authorization;
@@ -63,7 +63,7 @@ Both routes are supported. Declare fixed entries under `contributes.providers` (
 }
 ```
 
-Fields and limits are in the [manifest reference](/en/advanced/plugin/manifest#providers). Writing only fills missing entries: an existing entry keeps the name, models, key and proxy the user edited; entries dropped from the manifest are removed on the next enable; disabling or uninstalling the plugin clears the whole set.
+Fields and limits are in the [manifest reference](/en/advanced/plugin/manifest#contribution-types). Writing only fills missing entries: an existing entry keeps the name, models, key and proxy the user edited; entries dropped from the manifest are removed on the next enable; disabling or uninstalling the plugin clears the whole set.
 
 ### Register
 
@@ -195,6 +195,6 @@ Limits and behavior:
 
 ### Starting the service
 
-The plugin starts its own compatible service; the host does not launch it. To start it with the app, set `runtime.resident: true` together with an `app.started` hook, declared as in [resident and autostart](/en/advanced/plugin/tools-runtime#resident-and-autostart).
+The plugin starts its own compatible service; the host does not launch it. To start it with the app, set `runtime.resident: true` together with an `app.started` hook, declared as in [resident and autostart](/en/advanced/plugin/tools-runtime#resident-and-auto-start).
 
 Hooks should return soon after initialization while the service keeps running in the process. For immediate use after installation, also offer a manual start action; call `register` only after the service is actually listening, and the address must match the real one and be reachable from the app.

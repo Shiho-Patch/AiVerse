@@ -216,6 +216,6 @@ Pure JavaScript dependencies can be installed with `npm install <pkg>` and `impo
 
 Packages with native binaries, dynamic `require` or runtime resources must stay runtime dependencies:
 
-1. Declare the dependency files in `runtime.dependencies`, see [dependency preparation](/en/advanced/plugin/tools-runtime#dependency-preparation).
+1. Declare the dependency files in `runtime.dependencies`, see [dependency preparation](/en/advanced/plugin/tools-runtime#preparing-dependencies).
 2. Mark those packages as esbuild `external` at build time. Configure it in `build.mjs` for standalone projects; the in-repository toolchain reads plugins with `runtime.dependencies` and marks their `package.json` `dependencies` as external automatically.
 3. Ship the dependency files, and let users tap **Prepare dependencies** on the plugin detail before running.

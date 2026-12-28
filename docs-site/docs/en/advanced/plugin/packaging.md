@@ -103,8 +103,8 @@ Transfer the `.zip` to the phone, open **Settings → Plugins** and tap "**+**" 
 | plugin.json has missing / invalid fields | Match the field path in the error against the [manifest reference](/en/advanced/plugin/manifest) |
 | Unsupported field / content type for this version | Does the host support that capability; unknown fields reject the install |
 | Handler declared without a runtime | Tools, hooks and actions with handlers all require `runtime` |
-| Invalid uiEntries declaration | Check the `slot` and `page` / `handler` combination per [slot rules](/en/advanced/plugin/manifest#uientries); `backup.data` is a data option |
-| Backup events declared without contributes.backup | Add the [backup declaration](/en/advanced/plugin/manifest#backup) |
+| Invalid uiEntries declaration | Check the `slot` and `page` / `handler` combination per [slot rules](/en/advanced/plugin/manifest#contribution-types); `backup.data` is a data option |
+| Backup events declared without contributes.backup | Add the [backup declaration](/en/advanced/plugin/manifest#contribution-types) |
 | Invalid content | Is the Markdown body empty, does a subagent specify `provider` / `model`, is the schema root an object, is the MCP configuration valid |
 | A file referenced by the manifest is missing | Check paths, build output and letter case |
 | Duplicate ids within one type | Do skills, tools or pages repeat a name inside their own type |

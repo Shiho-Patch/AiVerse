@@ -84,6 +84,7 @@ Slot enum `ThemePackSlot`: `APP` (app accent palette), `ICONS` (icon overrides a
 - Only themes from **enabled** plugins appear in the list (sorted by `spec.name`). Disabling, uninstalling or updating invalidates old selections whose `revision` no longer matches.
 - The **Settings → Appearance → Customization → Theme packs** page supports **independent per-slot selection**; a plugin may supply only some slots. A theme pack's plugin detail switch applies all slots it supplies.
 - After selection the host copies the theme JSON and assets into a prepared directory and records `installRevision`; active terminal/editor palettes and background image (including opacity) come from the current slot selection and plugin generation.
+- Theme pack background images follow the **Global display** switch under **Appearance → Background image** like personal backgrounds: it is on by default and overlays the image as a low-opacity watermark across the whole app (including the sidebar and settings pages); when off, the image appears only on the chat page (and on settings pages when "Show background in settings" is enabled separately).
 - The SDK has no host method to select a theme pack; users enable and choose themes in Settings.
 - Theme loading does no runtime process call, so `contributes.themes` needs no `runtime`; themes are an exclusive contribution and cannot share a manifest with process-backed or other contributions — a pure theme plugin declares only `contributes.themes`.
 - Appearance UI and priority details: [Appearance Settings](/en/guide/appearance).
