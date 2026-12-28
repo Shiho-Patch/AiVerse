@@ -28,7 +28,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
+import com.aiverse.core.ui.AppIcon as Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -758,6 +758,7 @@ fun SettingsScreen(
         SettingsSection.PluginSettings -> pluginSettingsReturnSection
         SettingsSection.SearchProviderDetail -> SettingsSection.SearchProvider
         SettingsSection.PhoneControl -> if (expanded) null else SettingsSection.Menu
+        SettingsSection.AppearanceThemePacks -> SettingsSection.Appearance
         SettingsSection.AppearanceDensity -> SettingsSection.Appearance
         SettingsSection.AppearanceFont -> SettingsSection.Appearance
         SettingsSection.PhoneControlAccessibilityGrant -> phoneControlGrantReturn
@@ -1795,19 +1796,8 @@ fun SettingsScreen(
                     codeAutoFoldEnabled = codeAutoFoldEnabled,
                     codeShowLineNumber = codeShowLineNumber,
                     cornerStyleIndex = cornerStyleIndex,
-                    themes = availableThemePacks,
-                    themesLoaded = themePacksLoaded,
-                    appearanceConfiguration = appearanceConfiguration,
-                    terminalTheme = terminalSettings.theme,
-                    pluginNames = themePluginNames,
-                    themePackBusy = themePackBusy,
-                    onSelectTheme = { theme, slots -> viewModel.applyThemePack(theme, slots) },
-                    onSelectAppPreset = { viewModel.setThemePreset(it) },
-                    onUseDynamicColor = { viewModel.setDynamicColorEnabled(true) },
-                    onUseBuiltInIcons = { viewModel.useBuiltInIcons() },
-                    onSelectTerminalPreset = { viewModel.selectTerminalAppearance(it) },
-                    onUseBuiltInEditorTheme = { viewModel.useBuiltInEditorTheme() },
-                    onSelectBackground = { viewModel.selectAppearanceBackground(it) },
+                    activePackCount = appearanceConfiguration.selection.packs.values.map { it.key }.toSet().size,
+                    onOpenThemePacks = { section = SettingsSection.AppearanceThemePacks },
                     onSetFileNameDisplay = { viewModel.setFileNameDisplay(it) },
                     onSetShowHiddenFiles = { viewModel.setShowHiddenFiles(it) },
                     onSetFileIndentDensity = { viewModel.setFileIndentDensity(it) },
@@ -1841,6 +1831,21 @@ fun SettingsScreen(
                     },
                     inputBarPrefs = inputBarPrefs,
                     onInputBarPrefsChange = { viewModel.updateInputBarPrefs(it) }
+                )
+                SettingsSection.AppearanceThemePacks -> ThemePacksSettingsSection(
+                    themes = availableThemePacks,
+                    loaded = themePacksLoaded,
+                    appearance = appearanceConfiguration,
+                    terminalTheme = terminalSettings.theme,
+                    pluginNames = themePluginNames,
+                    busy = themePackBusy,
+                    onSelectTheme = { theme, slots -> viewModel.applyThemePack(theme, slots) },
+                    onSelectAppPreset = { viewModel.setThemePreset(it) },
+                    onUseDynamicColor = { viewModel.setDynamicColorEnabled(true) },
+                    onUseBuiltInIcons = { viewModel.useBuiltInIcons() },
+                    onSelectTerminalPreset = { viewModel.selectTerminalAppearance(it) },
+                    onUseBuiltInEditorTheme = { viewModel.useBuiltInEditorTheme() },
+                    onSelectBackground = { viewModel.selectAppearanceBackground(it) }
                 )
                 SettingsSection.AppearanceDensity -> DensitySettingsSection(
                     uiDensity = uiDensity,

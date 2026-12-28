@@ -86,7 +86,7 @@ import androidx.compose.foundation.layout.size
 import compose.icons.FeatherIcons
 import compose.icons.feathericons.AlertCircle
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
+import com.aiverse.core.ui.AppIcon as Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.style.TextAlign
@@ -1524,7 +1524,8 @@ fun AppNavigation(
                             if (!globalBackgroundActive) {
                                 ChatBackground(
                                     backgroundPath = pluginBgPath ?: chatBgPath,
-                                    mask = chatBgMask,
+                                    // 主题包背景的不透明度已由主题自身 opacity 控制，不再叠加个人背景蒙版。
+                                    mask = if (pluginBgPath != null) 0f else chatBgMask,
                                     mode = if (pluginBgPath != null) BackgroundMode.COVER_CROP else chatBgMode,
                                     portraitHeight = chatBgPortraitHeight,
                                     isDarkTheme = chatBgDarkTheme,
