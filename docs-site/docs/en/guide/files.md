@@ -128,7 +128,7 @@ With plugin language services enabled, an **N problems** entry and a **Language 
 
 The following languages are built in: Kotlin, Java, Python, JavaScript/JSX, TypeScript/TSX, JSON/JSONC, YAML, Shell, Go, Rust, C/C++, CSS, XML, HTML, Markdown, PHP, Lua. `.kts` is highlighted as Kotlin. Unrecognized types are shown as plain text without affecting editing.
 
-The colors default to VS Code's default theme (dark Dark+ / light Light+) and switch automatically with the app theme; if an enabled plugin theme pack provides editor colors, the pack's palette takes precedence (you can switch back to built-in under "Settings → Appearance → Plugin theme packs → Editor"). Switching the theme while editing doesn't lose unsaved content.
+The colors default to VS Code's default theme (dark Dark+ / light Light+) and switch automatically with the app theme; if an enabled plugin theme pack provides editor colors, the pack's palette takes precedence (you can switch back to built-in under "Settings → Appearance → Customization → Theme packs → Editor colors"). Switching the theme while editing doesn't lose unsaved content.
 
 ### Editor Settings
 

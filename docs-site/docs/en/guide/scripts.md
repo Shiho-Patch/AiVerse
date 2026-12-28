@@ -25,7 +25,7 @@ Plugins come from third-party developers; make sure you trust the source before 
 | Chat modes | Below the built-in modes in the mode menu (after the divider); pair it with the "Mode Manager" plugin to create modes visually on its config page |
 | External session sources | A new source group in the sidebar |
 | Overlay, backup, Shizuku, SSH | Require a separate grant in the plugin detail |
-| Appearance | Style tokens change the radius, opacity and colors of the chat input, bubbles, top bar and sidebar; theme pack plugins can also provide App colors, icons, terminal/editor colors and a chat background |
+| Appearance | Style tokens change the radius, opacity and colors of the chat input, bubbles, top bar and sidebar; theme pack plugins can also provide App colors, icons, terminal/editor colors and a background image |
 
 ::: info Note
 A plugin that only registers tools adds no button anywhere — that is expected; its capability lives directly in the AI's tool list.

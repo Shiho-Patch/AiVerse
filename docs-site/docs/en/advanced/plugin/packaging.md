@@ -38,7 +38,7 @@ Write `plugin.json` and the theme JSON according to the [theme manifest](/en/adv
 zip -r ../paper-theme-1.0.0.zip plugin.json themes images
 ```
 
-Omit `images` when you only provide colors. Theme packs need no build and can be used via developer sideload, ZIP import, or the plugin store like any other plugin. After confirming the install, enable the plugin, then open the **Theme pack** group in **Settings → Appearance** to pick the whole theme or per-slot sources; enabling does not change the current appearance automatically. On update, selected themes continue by the same local ID and only the appearance parts still provided by the new version are kept. Disabling or uninstalling the pack revokes only selections that came from it, without changing sources from other places.
+Omit `images` when you only provide colors. Theme packs need no build and can be used via developer sideload, ZIP import, or the plugin store like any other plugin. After confirming the install, enable the plugin, then open **Settings → Appearance → Customization → Theme packs** to pick the whole theme or per-slot sources; enabling does not change the current appearance automatically. On update, selected themes continue by the same local ID and only the appearance parts still provided by the new version are kept. Disabling or uninstalling the pack revokes only selections that came from it, without changing sources from other places.
 
 Word-list completion plugins are pure resource packages as well: declare `contributes.completions` and drop the JSON word list into the ZIP; no `runtime`, no build. See `plugins/samples/editor-completions/`.
 
@@ -82,7 +82,7 @@ Declared files have their own per-file caps:
 | Tool JSON Schema | 256 KiB |
 | MCP configuration | 256 KiB |
 | Theme JSON | 128 KiB |
-| Theme icon image | 256 KiB |
+| Theme icon / glyph image | 256 KiB |
 | Theme background image | 4 MiB |
 
 ## Import and update
