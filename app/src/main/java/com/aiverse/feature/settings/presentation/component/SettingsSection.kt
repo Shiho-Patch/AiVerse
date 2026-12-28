@@ -57,6 +57,7 @@ internal enum class SettingsSection(@param:StringRes val titleRes: Int) {
     SessionDetail(R.string.settings_session_management_title),
     About(R.string.settings_about),
     Appearance(R.string.settings_appearance),
+    AppearanceThemePacks(R.string.appearance_pack_title),
     AppearanceDensity(R.string.settings_appearance_density_title),
     AppearanceFont(R.string.settings_appearance_ui_font_title),
     Plugins(R.string.settings_plugins),
@@ -109,6 +110,7 @@ internal fun SettingsSection.depth(): Int = when (this) {
     SettingsSection.PluginRepo,
     SettingsSection.PluginSettings,
     SettingsSection.SearchProvider,
+    SettingsSection.AppearanceThemePacks,
     SettingsSection.AppearanceDensity,
     SettingsSection.AppearanceFont -> 2
     SettingsSection.SearchProviderDetail -> 3

@@ -28,7 +28,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
+import com.aiverse.core.ui.AppIcon as Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -283,6 +283,7 @@ import com.aiverse.feature.settings.presentation.setRetryMaxDelayMs
 import com.aiverse.feature.settings.presentation.setScreenOnEnabled
 import com.aiverse.feature.settings.presentation.setSendFileMaxSizeMb
 import com.aiverse.feature.settings.presentation.setSettingsBackgroundEnabled
+import com.aiverse.feature.settings.presentation.setGlobalDisplayEnabled
 import com.aiverse.feature.settings.presentation.setSettingsBackgroundImage
 import com.aiverse.feature.settings.presentation.setShowHiddenFiles
 import com.aiverse.feature.settings.presentation.setShowMessageJumper
@@ -407,6 +408,7 @@ fun SettingsScreen(
     val backgroundPortraitHeight by viewModel.backgroundPortraitHeight.collectAsStateWithLifecycle()
     val settingsBackgroundImagePath by viewModel.settingsBackgroundImagePath.collectAsStateWithLifecycle()
     val settingsBackgroundEnabled by viewModel.settingsBackgroundEnabled.collectAsStateWithLifecycle()
+    val globalDisplayEnabled by viewModel.globalDisplayEnabled.collectAsStateWithLifecycle()
     // 背景预览要与聊天页一致，需知道当前是否暗色主题（决定额外压暗那一层）。
     val darkTheme = when (themeMode) {
         AppThemeMode.AUTO -> isSystemInDarkTheme()
@@ -756,6 +758,7 @@ fun SettingsScreen(
         SettingsSection.PluginSettings -> pluginSettingsReturnSection
         SettingsSection.SearchProviderDetail -> SettingsSection.SearchProvider
         SettingsSection.PhoneControl -> if (expanded) null else SettingsSection.Menu
+        SettingsSection.AppearanceThemePacks -> SettingsSection.Appearance
         SettingsSection.AppearanceDensity -> SettingsSection.Appearance
         SettingsSection.AppearanceFont -> SettingsSection.Appearance
         SettingsSection.PhoneControlAccessibilityGrant -> phoneControlGrantReturn
@@ -874,8 +877,8 @@ fun SettingsScreen(
         )
     }
 
-    // 设置页背景：开关打开才铺（老用户默认关，观感不变）；没设专用图就沿用聊天页那张。
-    val settingsBackdropPath = if (settingsBackgroundEnabled) {
+    // 设置页背景：仅在全局显示关闭时由「在设置页也显示背景」在设置页内部铺图。
+    val settingsBackdropPath = if (!globalDisplayEnabled && settingsBackgroundEnabled) {
         settingsBackgroundImagePath ?: backgroundImagePath
     } else {
         null
@@ -1793,19 +1796,8 @@ fun SettingsScreen(
                     codeAutoFoldEnabled = codeAutoFoldEnabled,
                     codeShowLineNumber = codeShowLineNumber,
                     cornerStyleIndex = cornerStyleIndex,
-                    themes = availableThemePacks,
-                    themesLoaded = themePacksLoaded,
-                    appearanceConfiguration = appearanceConfiguration,
-                    terminalTheme = terminalSettings.theme,
-                    pluginNames = themePluginNames,
-                    themePackBusy = themePackBusy,
-                    onSelectTheme = { theme, slots -> viewModel.applyThemePack(theme, slots) },
-                    onSelectAppPreset = { viewModel.setThemePreset(it) },
-                    onUseDynamicColor = { viewModel.setDynamicColorEnabled(true) },
-                    onUseBuiltInIcons = { viewModel.useBuiltInIcons() },
-                    onSelectTerminalPreset = { viewModel.selectTerminalAppearance(it) },
-                    onUseBuiltInEditorTheme = { viewModel.useBuiltInEditorTheme() },
-                    onSelectBackground = { viewModel.selectAppearanceBackground(it) },
+                    activePackCount = appearanceConfiguration.selection.packs.values.map { it.key }.toSet().size,
+                    onOpenThemePacks = { section = SettingsSection.AppearanceThemePacks },
                     onSetFileNameDisplay = { viewModel.setFileNameDisplay(it) },
                     onSetShowHiddenFiles = { viewModel.setShowHiddenFiles(it) },
                     onSetFileIndentDensity = { viewModel.setFileIndentDensity(it) },
@@ -1839,6 +1831,21 @@ fun SettingsScreen(
                     },
                     inputBarPrefs = inputBarPrefs,
                     onInputBarPrefsChange = { viewModel.updateInputBarPrefs(it) }
+                )
+                SettingsSection.AppearanceThemePacks -> ThemePacksSettingsSection(
+                    themes = availableThemePacks,
+                    loaded = themePacksLoaded,
+                    appearance = appearanceConfiguration,
+                    terminalTheme = terminalSettings.theme,
+                    pluginNames = themePluginNames,
+                    busy = themePackBusy,
+                    onSelectTheme = { theme, slots -> viewModel.applyThemePack(theme, slots) },
+                    onSelectAppPreset = { viewModel.setThemePreset(it) },
+                    onUseDynamicColor = { viewModel.setDynamicColorEnabled(true) },
+                    onUseBuiltInIcons = { viewModel.useBuiltInIcons() },
+                    onSelectTerminalPreset = { viewModel.selectTerminalAppearance(it) },
+                    onUseBuiltInEditorTheme = { viewModel.useBuiltInEditorTheme() },
+                    onSelectBackground = { viewModel.selectAppearanceBackground(it) }
                 )
                 SettingsSection.AppearanceDensity -> DensitySettingsSection(
                     uiDensity = uiDensity,
@@ -2523,6 +2530,9 @@ fun SettingsScreen(
             settingsImagePath = settingsBackgroundImagePath,
             settingsEnabled = settingsBackgroundEnabled,
             onToggleSettingsEnabled = { viewModel.setSettingsBackgroundEnabled(it) },
+            globalDisplayEnabled = globalDisplayEnabled,
+            globalDisplayAvailable = appearanceConfiguration.backgroundPath != null,
+            onToggleGlobalDisplay = { viewModel.setGlobalDisplayEnabled(it) },
             onPickSettingsImage = { viewModel.setSettingsBackgroundImage(it) },
             onRemoveSettingsImage = { viewModel.clearSettingsBackgroundImage() },
             onDismiss = { showBackgroundSheet = false }
