@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -79,6 +78,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -880,6 +880,43 @@ internal fun ChatInputBar(
                                     properties = PopupProperties(focusable = true, dismissOnBackPress = true)
                                 ) {
                                     val menuTokens = LocalUIDensityTokens.current
+                                    val menuDensity = LocalDensity.current
+                                    val menuLabelStyle = MaterialTheme.typography.labelMedium
+                                    val menuTextMeasurer = rememberTextMeasurer()
+                                    val menuLabels = listOf(
+                                        stringResource(AgentMode.AUTO.labelRes),
+                                        stringResource(AgentMode.BUILD.labelRes),
+                                        stringResource(AgentMode.PLAN.labelRes),
+                                        stringResource(AgentMode.EXPERT.labelRes)
+                                    ) + customModes.map { it.displayName(modeLanguageTag) }
+                                    // 菜单宽度按最长模式名动态收放：最少 2 个汉字宽、最多 4 个汉字宽；
+                                    // 超过 4 个字的模式名保持 4 字宽并省略，不再固定拉满一大块空白。
+                                    val menuWidth = remember(
+                                        menuLabels,
+                                        menuLabelStyle,
+                                        menuDensity,
+                                        menuTextMeasurer,
+                                        menuTokens.xs,
+                                        customModes.any { it.icon.isNotBlank() }
+                                    ) {
+                                        fun measurePx(text: String) = menuTextMeasurer.measure(
+                                            text = text,
+                                            style = menuLabelStyle,
+                                            maxLines = 1,
+                                            softWrap = false
+                                        ).size.width
+                                        val minLabelPx = measurePx("测测")
+                                        val maxLabelPx = measurePx("测测测测")
+                                        val widestLabelPx = menuLabels.maxOfOrNull(::measurePx) ?: minLabelPx
+                                        val labelWidthDp = with(menuDensity) {
+                                            widestLabelPx.coerceIn(minLabelPx, maxLabelPx).toDp()
+                                        }
+                                        val leadingIconDp = if (customModes.any { it.icon.isNotBlank() }) {
+                                            14.dp + menuTokens.xs
+                                        } else 0.dp
+                                        val trailingCheckDp = 14.dp + menuTokens.xs
+                                        labelWidthDp + 24.dp + leadingIconDp + trailingCheckDp
+                                    }
                                     Surface(
                                         shape = RoundedCornerShape(menuTokens.cardCorner),
                                         color = MaterialTheme.colorScheme.surface,
@@ -888,10 +925,7 @@ internal fun ChatInputBar(
                                     ) {
                                         Column(
                                             modifier = Modifier
-                                                .widthIn(
-                                                    min = menuTokens.scale(168),
-                                                    max = menuTokens.scale(280)
-                                                )
+                                                .width(menuWidth)
                                                 .heightIn(max = 360.dp)
                                                 .verticalScroll(rememberScrollState())
                                                 .padding(vertical = 4.dp)
