@@ -107,6 +107,7 @@ internal fun BackgroundImageSheet(
     settingsEnabled: Boolean,
     onToggleSettingsEnabled: (Boolean) -> Unit,
     globalDisplayEnabled: Boolean,
+    globalDisplayAvailable: Boolean,
     onToggleGlobalDisplay: (Boolean) -> Unit,
     onPickSettingsImage: (Uri) -> Unit,
     onRemoveSettingsImage: () -> Unit,
@@ -262,7 +263,7 @@ internal fun BackgroundImageSheet(
                 AppSwitch(
                     checked = globalDisplayEnabled,
                     onCheckedChange = onToggleGlobalDisplay,
-                    enabled = imagePath != null
+                    enabled = globalDisplayAvailable
                 )
             }
 

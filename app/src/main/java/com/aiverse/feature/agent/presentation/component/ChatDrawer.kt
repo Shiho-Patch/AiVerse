@@ -75,7 +75,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import com.aiverse.core.theme.LocalGlobalBackgroundActive
 import com.aiverse.core.theme.LocalUIDensityTokens
 import com.aiverse.core.theme.FileTreeDisplayPrefs
 import com.aiverse.core.theme.ThemeIcon
@@ -321,17 +320,10 @@ fun ChatDrawerContent(
 
     // 底部在导航栏 / 键盘之上再留一段呼吸间距，避免最后一行贴着系统栏（t.xl 与 FloatingTabBar 一致）。
     val imeInset = rememberImeBottomInset()
-    val globalBackgroundActive = LocalGlobalBackgroundActive.current
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(
-                if (globalBackgroundActive) {
-                    pluginDrawerBackground(Color.Transparent)
-                } else {
-                    pluginDrawerBackground(settingsPageBackground())
-                }
-            )
+            .background(pluginDrawerBackground(settingsPageBackground()))
             .windowInsetsPadding(
                 WindowInsets.systemBars.only(
                     WindowInsetsSides.Horizontal + WindowInsetsSides.Top

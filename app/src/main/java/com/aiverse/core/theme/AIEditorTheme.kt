@@ -64,9 +64,6 @@ val LocalAssistantBubbleOpacity = staticCompositionLocalOf { 100 }
 /** 聊天外壳透明度系数（0.1~1.0，默认 1.0）：顶栏/输入框/悬浮面板的 alpha 统一乘这个系数。 */
 val LocalChatPanelOpacity = staticCompositionLocalOf { 1f }
 
-/** 全局背景图当前是否生效：为 true 时侧边栏、设置页卡片等表面让底图透出。 */
-val LocalGlobalBackgroundActive = staticCompositionLocalOf { false }
-
 object Radius {
     val xs = 4.dp
     val sm = 8.dp

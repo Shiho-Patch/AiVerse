@@ -979,7 +979,7 @@
     <string name="settings_background_mode_portrait">底部立绘</string>
     <string name="settings_background_portrait_height">立绘高度</string>
     <string name="settings_background_global_display">全局显示</string>
-    <string name="settings_background_global_display_desc">开启后侧边栏会话和设置页卡片也会显示背景图</string>
+    <string name="settings_background_global_display_desc">开启后侧边栏和设置页也会叠加显示背景图水印</string>
     <string name="settings_background_pages">设置页</string>
     <string name="settings_background_in_settings">在设置页也显示背景</string>
     <string name="settings_background_in_settings_desc">开启后所有设置页铺底图，默认关闭</string>
