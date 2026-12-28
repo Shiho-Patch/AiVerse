@@ -18,6 +18,7 @@ Gitee 个人/社区版限制：单文件 100MB、单仓库附件总容量 1GiB�
   GITEE_REPO          Gitee 仓库名，默认 aiverse
   GITEE_TOKEN         Gitee 个人访问令牌（--dry-run 可省略）
   GITHUB_TOKEN        GitHub 令牌（可选，提高 API 限额）
+  GITHUB_DOWNLOAD_PROXY  下载 GitHub Release 附件时使用的反代前缀，多个用逗号分隔
   RELEASE_FILTER      Python 正则，覆盖自动推导，仅同步匹配 tag_name 的 Release
   KEEP_STABLE         保留的正式版数量，默认 3
   GITEE_CAPACITY_BYTES  Gitee 附件总容量上限，默认 1GiB
@@ -56,6 +57,11 @@ GITEE_OWNER = os.environ.get("GITEE_OWNER", "yhdmgf")
 GITEE_REPO = os.environ.get("GITEE_REPO", "aiverse")
 GITEE_TOKEN = os.environ.get("GITEE_TOKEN", "")
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "")
+GITHUB_DOWNLOAD_PROXIES = [
+    p.strip()
+    for p in os.environ.get("GITHUB_DOWNLOAD_PROXY", "").split(",")
+    if p.strip()
+]
 RELEASE_FILTER = os.environ.get("RELEASE_FILTER", "")
 KEEP_STABLE = int(os.environ.get("KEEP_STABLE", "3"))
 MAX_ATTACH = 100 * 1024 * 1024  # Gitee 个人/社区版单文件上限 100MB
@@ -109,7 +115,7 @@ def http_json(url: str, payload: dict | None = None, method: str | None = None,
     effective_method = (method or ("POST" if payload is not None else "GET")).upper()
     if retries is None:
         # GET/DELETE 幂等，可安全重试；POST 创建 Release 不自动重试，避免响应丢失时重复创建。
-        retries = len(RETRY_DELAYS) if effective_method in ("GET", "DELETE") else 0
+        retries = len(RETRY_DELAYS) if effective_method in ("GET", "DELETE", "PATCH") else 0
     if payload is None:
         req = urllib.request.Request(url, headers=hdrs, method=method)
     else:
@@ -160,12 +166,21 @@ def gitee_post(path: str, payload: dict):
     )
 
 
+def gitee_patch(path: str, payload: dict):
+    return http_json(
+        f"{GITEE_API}{path}",
+        payload,
+        headers=gitee_headers(),
+        method="PATCH",
+    )
+
+
 def gh_get(path: str):
     return http_json(f"{GH_API}{path}")
 
 
-def download(url: str, dest: str) -> bool:
-    for attempt in range(3):
+def download(url: str, dest: str, attempts: int = 3) -> bool:
+    for attempt in range(attempts):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
             with urllib.request.urlopen(req, timeout=300) as resp, open(dest, "wb") as f:
@@ -174,6 +189,23 @@ def download(url: str, dest: str) -> bool:
         except Exception as e:
             print(f"    下载失败（第 {attempt + 1} 次）：{e}")
             time.sleep(2 * (attempt + 1))
+    return False
+
+
+def download_asset(asset: dict, dest: str) -> bool:
+    raw = asset.get("browser_download_url") or ""
+    candidates = []
+    for proxy in GITHUB_DOWNLOAD_PROXIES:
+        if raw:
+            candidates.append(proxy.rstrip("/") + "/" + raw)
+    if raw:
+        candidates.append(raw)
+    for idx, url in enumerate(candidates):
+        is_last = idx == len(candidates) - 1
+        if download(url, dest, attempts=3 if is_last else 2):
+            return True
+        if not is_last:
+            print("    切换下一个下载地址重试...")
     return False
 
 
@@ -488,6 +520,27 @@ def main() -> int:
             existing_apk_atts = []
             if existing is not None:
                 release_id = existing.get("id")
+                desired_name = rel.get("name") or f"Release {tag}"
+                desired_body = rel.get("body") or ""
+                if (
+                    (existing.get("name") or "") != desired_name
+                    or (existing.get("body") or "") != desired_body
+                ):
+                    if dry_run:
+                        print(f"  [计划更新公告] {tag}")
+                    else:
+                        try:
+                            gitee_patch(f"/releases/{release_id}", {
+                                "name": desired_name,
+                                "body": desired_body,
+                            })
+                            print(f"  [更新公告] {tag}")
+                            existing["name"] = desired_name
+                            existing["body"] = desired_body
+                        except Exception as e:
+                            print(f"  [失败] 更新 {tag} 公告失败：{e}")
+                            failed += 1
+                            continue
                 attachments = list_attachments(release_id) if not dry_run else gitee_atts_by_tag[tag]
                 if not dry_run:
                     removed_junk = prune_junk(release_id, tag, attachments)
@@ -564,7 +617,7 @@ def main() -> int:
                     break
                 dest = os.path.join(tmpdir, f"{tag}-{name}")
                 print(f"  下载 {name}（{size / 1048576:.1f}MB）...")
-                if not download(asset["browser_download_url"], dest):
+                if not download_asset(asset, dest):
                     print(f"  [失败] {name} 下载失败，整版不上传")
                     download_ok = False
                     break
