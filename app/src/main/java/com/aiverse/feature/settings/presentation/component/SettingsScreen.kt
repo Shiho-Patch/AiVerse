@@ -283,6 +283,7 @@ import com.aiverse.feature.settings.presentation.setRetryMaxDelayMs
 import com.aiverse.feature.settings.presentation.setScreenOnEnabled
 import com.aiverse.feature.settings.presentation.setSendFileMaxSizeMb
 import com.aiverse.feature.settings.presentation.setSettingsBackgroundEnabled
+import com.aiverse.feature.settings.presentation.setGlobalDisplayEnabled
 import com.aiverse.feature.settings.presentation.setSettingsBackgroundImage
 import com.aiverse.feature.settings.presentation.setShowHiddenFiles
 import com.aiverse.feature.settings.presentation.setShowMessageJumper
