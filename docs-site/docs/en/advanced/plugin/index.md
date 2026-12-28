@@ -55,9 +55,9 @@ The host runs build output only and the developer owns the source. For skills, s
 | External session source | `contributes.sessionSources` | Sync session lists, page history, push messages and incremental events | Sidebar grouping and chat-page projection, without binding a transport |
 | Custom tools / actions | `contributes.tools`, `contributes.uiEntries[].handler` | The plugin process implements tools or entry actions | On-demand process start, JSON-RPC calls, timeouts and circuit breaking |
 | Declarative resources | `contributes.skills`, `agents`, `mcp`, `languages`, `completions`, `languageServers` | Provide skills, subagents, MCP configs, grammars and completions | Install validation, registration and plugin-scoped namespacing |
-| Custom working modes | `contributes.modes` | Provide plugin modes (name, icon, system prompt, base mode and tool filters) | Mode menu grouping, session switching and runtime prompt/tool filtering |
+| Custom working modes | `contributes.modes` | Provide plugin modes (name, icon, system prompt, base mode and tool filters) | Mode menu display, session switching and runtime prompt/tool filtering |
 
-`contributes.modes` adds plugin-defined modes to the "Plugin modes" group of the chat mode menu: permissions still come from the `build` / `plan` / `expert` base mode, and the plugin only defines the prompt and tool filters. It needs no `runtime`; see [Contributions & Authorization Declarations](./contributions).
+`contributes.modes` adds plugin-defined modes below the built-in modes in the chat mode menu: permissions still come from the `build` / `plan` / `expert` base mode, and the plugin only defines the prompt and tool filters. It needs no `runtime`; see [Contributions & Authorization Declarations](./contributions).
 
 The manifest also provides `contributes.executionBackends` (plugin execution backends), `contributes.workflows` (plugin agent workflows) and `contributes.themes` (plugin theme packs); binary IPC, streaming commands/health checks, the full plugin workspace lifecycle, workflow ordinary attachments and conversation context are wired in (see the [runtime protocol](/en/advanced/plugin/runtime)). External session sources support both `sessionSources` and the newer `sessions` (`sessions.invoke`) protocol.
 

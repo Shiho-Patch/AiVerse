@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -79,6 +78,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -880,6 +880,43 @@ internal fun ChatInputBar(
                                     properties = PopupProperties(focusable = true, dismissOnBackPress = true)
                                 ) {
                                     val menuTokens = LocalUIDensityTokens.current
+                                    val menuDensity = LocalDensity.current
+                                    val menuLabelStyle = MaterialTheme.typography.labelMedium
+                                    val menuTextMeasurer = rememberTextMeasurer()
+                                    val menuLabels = listOf(
+                                        stringResource(AgentMode.AUTO.labelRes),
+                                        stringResource(AgentMode.BUILD.labelRes),
+                                        stringResource(AgentMode.PLAN.labelRes),
+                                        stringResource(AgentMode.EXPERT.labelRes)
+                                    ) + customModes.map { it.displayName(modeLanguageTag) }
+                                    // 菜单宽度按最长模式名动态收放：最少 2 个汉字宽、最多 4 个汉字宽；
+                                    // 超过 4 个字的模式名保持 4 字宽并省略，不再固定拉满一大块空白。
+                                    val menuWidth = remember(
+                                        menuLabels,
+                                        menuLabelStyle,
+                                        menuDensity,
+                                        menuTextMeasurer,
+                                        menuTokens.xs,
+                                        customModes.any { it.icon.isNotBlank() }
+                                    ) {
+                                        fun measurePx(text: String) = menuTextMeasurer.measure(
+                                            text = text,
+                                            style = menuLabelStyle,
+                                            maxLines = 1,
+                                            softWrap = false
+                                        ).size.width
+                                        val minLabelPx = measurePx("测测")
+                                        val maxLabelPx = measurePx("测测测测")
+                                        val widestLabelPx = menuLabels.maxOfOrNull(::measurePx) ?: minLabelPx
+                                        val labelWidthDp = with(menuDensity) {
+                                            widestLabelPx.coerceIn(minLabelPx, maxLabelPx).toDp()
+                                        }
+                                        val leadingIconDp = if (customModes.any { it.icon.isNotBlank() }) {
+                                            14.dp + menuTokens.xs
+                                        } else 0.dp
+                                        val trailingCheckDp = 14.dp + menuTokens.xs
+                                        labelWidthDp + 24.dp + leadingIconDp + trailingCheckDp
+                                    }
                                     Surface(
                                         shape = RoundedCornerShape(menuTokens.cardCorner),
                                         color = MaterialTheme.colorScheme.surface,
@@ -888,7 +925,7 @@ internal fun ChatInputBar(
                                     ) {
                                         Column(
                                             modifier = Modifier
-                                                .width(IntrinsicSize.Min)
+                                                .width(menuWidth)
                                                 .heightIn(max = 360.dp)
                                                 .verticalScroll(rememberScrollState())
                                                 .padding(vertical = 4.dp)
@@ -929,7 +966,9 @@ internal fun ChatInputBar(
                                                             MaterialTheme.colorScheme.onSecondaryContainer
                                                         } else {
                                                             MaterialTheme.colorScheme.onSurface
-                                                        }
+                                                        },
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis
                                                     )
                                                     if (selected) {
                                                         Spacer(Modifier.width(Spacing.xs))
@@ -943,11 +982,14 @@ internal fun ChatInputBar(
                                                 }
                                             }
                                             if (customModes.isNotEmpty()) {
-                                                Text(
-                                                    text = stringResource(R.string.mode_plugin_section),
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                                // 内置模式与插件自定义模式之间用一条分隔线区分，不再占用分组标题；
+                                                // 没有插件模式时不渲染这条线。
+                                                Box(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .padding(horizontal = 12.dp, vertical = 4.dp)
+                                                        .height(1.dp)
+                                                        .background(MaterialTheme.colorScheme.outlineVariant)
                                                 )
                                                 customModes.forEach { custom ->
                                                     val selected = currentCustomMode?.key == custom.key
@@ -974,17 +1016,19 @@ internal fun ChatInputBar(
                                                             .padding(horizontal = 12.dp, vertical = 8.dp),
                                                         verticalAlignment = Alignment.CenterVertically
                                                     ) {
-                                                        Icon(
-                                                            imageVector = resolvePluginBuiltinIcon(custom.icon),
-                                                            contentDescription = null,
-                                                            tint = if (selected) {
-                                                                MaterialTheme.colorScheme.onSecondaryContainer
-                                                            } else {
-                                                                MaterialTheme.colorScheme.onSurfaceVariant
-                                                            },
-                                                            modifier = Modifier.size(14.dp)
-                                                        )
-                                                        Spacer(Modifier.width(Spacing.xs))
+                                                        if (custom.icon.isNotBlank()) {
+                                                            Icon(
+                                                                imageVector = resolvePluginBuiltinIcon(custom.icon),
+                                                                contentDescription = null,
+                                                                tint = if (selected) {
+                                                                    MaterialTheme.colorScheme.onSecondaryContainer
+                                                                } else {
+                                                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                                                },
+                                                                modifier = Modifier.size(14.dp)
+                                                            )
+                                                            Spacer(Modifier.width(Spacing.xs))
+                                                        }
                                                         Text(
                                                             text = custom.displayName(modeLanguageTag),
                                                             style = MaterialTheme.typography.labelMedium,
@@ -992,7 +1036,9 @@ internal fun ChatInputBar(
                                                                 MaterialTheme.colorScheme.onSecondaryContainer
                                                             } else {
                                                                 MaterialTheme.colorScheme.onSurface
-                                                            }
+                                                            },
+                                                            maxLines = 1,
+                                                            overflow = TextOverflow.Ellipsis
                                                         )
                                                         if (selected) {
                                                             Spacer(Modifier.width(Spacing.xs))

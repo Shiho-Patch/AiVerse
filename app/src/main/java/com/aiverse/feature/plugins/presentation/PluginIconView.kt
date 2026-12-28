@@ -181,7 +181,7 @@ internal fun PluginStoreIconContent(
 internal fun resolvePluginBuiltinIcon(name: String): ImageVector = when (name.lowercase()) {
     "book", "memory", "brain", "notes" -> FeatherIcons.Book
     "file", "text" -> FeatherIcons.FileText
-    "settings", "config" -> FeatherIcons.Sliders
+    "settings", "config", "sliders" -> FeatherIcons.Sliders
     "terminal", "shell" -> FeatherIcons.Terminal
     "code", "format" -> FeatherIcons.Code
     "cloud", "provider", "gateway" -> FeatherIcons.Cloud

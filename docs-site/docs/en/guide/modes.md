@@ -44,7 +44,7 @@ Expert mode is coordinated by the Lead (the main brain): it first understands th
 
 ## Plugin Modes
 
-In addition to the built-in BUILD / PLAN / AUTO / EXPERT modes, installing and enabling a plugin that declares `contributes.modes` adds a "Plugin modes" group to the mode menu. Selecting a plugin mode lets the plugin define its name, icon, system prompt, and tool allow/deny lists, while permissions are still evaluated using its base mode (`build` / `plan` / `expert`; `auto` is not allowed). The mode menu itself is only for switching and has no create entry; custom modes are created on the plugin's config page.
+In addition to the built-in BUILD / PLAN / AUTO / EXPERT modes, installing and enabling a plugin that declares `contributes.modes` lists plugin-provided modes below the built-in modes separated by a divider (no separate group heading is shown); when there are no plugin modes, the divider is omitted. Selecting a plugin mode lets the plugin define its name, icon, system prompt, and tool allow/deny lists, while permissions are still evaluated using its base mode (`build` / `plan` / `expert`; `auto` is not allowed). The mode menu itself is only for switching and has no create entry; custom modes are created on the plugin's config page.
 
 ### Create Custom Modes with Mode Manager
 
@@ -52,8 +52,8 @@ The official "Mode Manager" plugin (`aiverse.mode-manager`) includes a visual ed
 
 1. Open "Settings → Plugins → Plugin store", search for and install "Mode Manager", then turn on its enable switch in the "Installed" list.
 2. Go back to "Settings → Plugins → Installed", tap "Mode Manager", and switch to the "Plugin config" segmented tab at the top of its detail page.
-3. On the config page, tap "Add mode" and fill in the name, icon name (such as `shield`, `file`, `activity`, `code`), base permission mode (`build`, `plan` or `expert`), system prompt, and optional tool allow/deny lists. An empty allow list means no restriction; the deny list always applies. Each plugin can add up to 16 modes.
-4. Tap "Save", return to chat and tap the mode button on the left of the input field — the new or modified mode appears in the "Plugin modes" group. Reopen the menu or send the next message to apply it; no plugin reinstall is needed.
+3. On the config page, tap "Add mode" and fill in the name, icon name (such as `shield`, `file`, `activity`, `code`; leave it empty to show no icon in the menu), base permission mode (`build`, `plan` or `expert`), system prompt, and optional tool allow/deny lists. An empty allow list means no restriction; the deny list always applies. Each plugin can add up to 16 modes.
+4. Tap "Save", return to chat and tap the mode button on the left of the input field — the new or modified mode appears below the built-in modes. Reopen the menu or send the next message to apply it; no plugin reinstall is needed.
 
 It ships with three sample modes — "Code Review" (read-only `plan`), "Documentation" (`build`) and "Test & Fix" (`build`) — which you can use as-is, edit or delete in the config page. Switching plugin modes mid-run follows the same rules as built-in modes.
 
