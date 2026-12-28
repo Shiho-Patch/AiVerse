@@ -82,7 +82,7 @@ python3 scripts/package-plugins.py <目录名>
 | 工具 JSON Schema | 256 KiB |
 | MCP 配置 | 256 KiB |
 | 主题 JSON | 128 KiB |
-| 主题图标图片 | 256 KiB |
+| 主题图标 / 图形图片 | 256 KiB |
 | 主题背景图片 | 4 MiB |
 
 ## 导入与更新

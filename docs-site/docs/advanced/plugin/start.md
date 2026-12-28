@@ -29,7 +29,7 @@ demo-kit/
 - 不以 `/` 开头，不含 `\`、控制字符；
 - 每一段都不能为空、不能是 `.` 或 `..`。
 
-此外按类型限定后缀：页面 `.html` / `.htm`，技能与子代理 `.md`，工具 schema、MCP 与主题 JSON `.json`，JavaScript 入口 `.js` / `.mjs` / `.cjs`，Python 入口 `.py`，npm 依赖文件 `.json`，pip 依赖文件 `.txt`，主题图标 `.png` / `.webp`，主题背景 `.png` / `.jpg` / `.jpeg` / `.webp`。安装时还会检查文件真实存在、且位于包内（不越界）。
+此外按类型限定后缀：页面 `.html` / `.htm`，技能与子代理 `.md`，工具 schema、MCP 与主题 JSON `.json`，JavaScript 入口 `.js` / `.mjs` / `.cjs`，Python 入口 `.py`，npm 依赖文件 `.json`，pip 依赖文件 `.txt`，主题图标 / 图形 `.png` / `.webp`，主题背景 `.png` / `.jpg` / `.jpeg` / `.webp`。安装时还会检查文件真实存在、且位于包内（不越界）。
 
 ### 压缩包限制
 
@@ -57,7 +57,7 @@ ZIP 里的符号链接与权限位被忽略，所有条目以普通文件写出�
 | MCP 配置 | 256 KiB |
 | 清单图标位图 | 256 KiB |
 | 主题 JSON | 128 KiB |
-| 主题图标图片 | 256 KiB |
+| 主题图标 / 图形图片 | 256 KiB |
 | 主题背景图片 | 4 MiB |
 
 ## 打包、安装、侧载与依赖

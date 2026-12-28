@@ -29,7 +29,7 @@ Every value in the manifest that points at a file inside the package (`runtime.e
 - not start with `/` and contain no `\` or control characters;
 - have no empty segment and no `.` or `..` segment.
 
-Extensions are also fixed per type: pages `.html` / `.htm`, skills and agents `.md`, tool schemas, MCP and theme JSON `.json`, JavaScript entries `.js` / `.mjs` / `.cjs`, Python entries `.py`, npm dependency files `.json`, pip dependency files `.txt`, theme icons `.png` / `.webp`, and theme backgrounds `.png` / `.jpg` / `.jpeg` / `.webp`. At install time the host also checks that the file exists and lies inside the package.
+Extensions are also fixed per type: pages `.html` / `.htm`, skills and agents `.md`, tool schemas, MCP and theme JSON `.json`, JavaScript entries `.js` / `.mjs` / `.cjs`, Python entries `.py`, npm dependency files `.json`, pip dependency files `.txt`, theme icons and glyphs `.png` / `.webp`, and theme backgrounds `.png` / `.jpg` / `.jpeg` / `.webp`. At install time the host also checks that the file exists and lies inside the package.
 
 ### Archive limits
 
@@ -57,7 +57,7 @@ Symbolic links and permission bits in the ZIP are ignored; every entry is writte
 | MCP config | 256 KiB |
 | Manifest icon bitmap | 256 KiB |
 | Theme JSON | 128 KiB |
-| Theme icon image | 256 KiB |
+| Theme icon / glyph image | 256 KiB |
 | Theme background image | 4 MiB |
 
 ## Packaging, install, sideloading and dependencies

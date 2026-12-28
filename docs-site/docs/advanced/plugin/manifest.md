@@ -233,12 +233,15 @@ description: "AiVerse 文档「plugin.json 清单参考」：plugin.json 是插�
 | --- | --- |
 | `app` | 必须同时提供 `light` 和 `dark`。两套配色各需 10 个颜色字段：`primary`、`secondary`、`tertiary`、`background`、`surface`、`surfaceVariant`、`onSurface`、`onSurfaceVariant`、`outline`、`outlineVariant`。`background` 要与模式匹配（浅色相对亮度不低于 0.5，深色低于 0.5）。 |
 | `icons` | 至多 256 项。键是点分隔的 ASCII 标识，例如 `chat.menu`；每段以小写字母开头，后接 ASCII 字母或数字，完整键最多 80 字符。每项至少包含 `file`、`lightColor`、`darkColor` 之一。只覆盖宿主已接入的图标，未知键不会显示。 |
+| `glyphs` | 至多 256 项。键为 Feather 图形名（如 `search`、`trash-2`，大小写、下划线、空格与连字符不敏感；归一化为小写 kebab-case，如 `Trash2` → `trash-2`）或 `*` 兜底，归一化后须为内置 Feather 图标名且键长 ≤ 80。每项至少包含 `file`、`lightColor`、`darkColor` 之一。同一图形在全 App 的所有使用点共享覆盖；写错图形名会在导入时校验失败。 |
 | `iconColors` | 用 `light`、`dark` 分别提供图标角色颜色。角色为 `normal`、`muted`、`selected`，可按需填写，但至少填写一个色值。 |
 | `terminal` | 提供 `background`、`foreground`、`cursor` 和 `ansi`。`ansi` 必须是 16 个颜色字符串，前 8 个是标准色，后 8 个是对应亮色。 |
 | `editor` | `light` / `dark` 至少提供一个；每个提供 `background`、`foreground`、`comment`、`string`、`keyword`、`number`、`function`、`type`、`variable`、`constant`、`operator`，可选 `selection`。`light` 背景相对亮度不低于 0.5，`dark` 低于 0.5；缺少的一侧回落到编辑器内置预设。 |
 | `background` | `file` 指向包内背景图片；`opacity` 可省略，默认 `0.15`，范围 `0` 至 `0.2`。 |
 
-图片 `file` 也相对于 ZIP 根目录，而不是主题 JSON 所在目录。图标支持带透明通道的静态 PNG / WebP，文件上限 256 KiB，每边不超过 256 像素；背景支持静态 PNG / JPEG / WebP，文件上限 4 MiB，每边不超过 8192 像素且总像素数不超过 2400 万。无需提供额外的缩略图，宿主会生成。主题不读取外部 URL，也不执行任何脚本或页面。
+`icons` 与 `glyphs` 中只填 `file` 的图标按图片原色显示；按当前明暗模式取 `lightColor` / `darkColor` 着色，当前模式未配置对应颜色时保留原色。图标按 `icons` 位置键 → `glyphs` 图形名 → `glyphs["*"]` 兜底 → 带位置键调用时的 `iconColors` 角色色 → 内置图标的顺序取值；`iconColors` 不会给主题位图着色。
+
+图片 `file` 也相对于 ZIP 根目录，而不是主题 JSON 所在目录。图标与 `glyphs` 图形支持带透明通道的静态 PNG / WebP，文件上限 256 KiB，每边不超过 256 像素；背景支持静态 PNG / JPEG / WebP，文件上限 4 MiB，每边不超过 8192 像素且总像素数不超过 2400 万。无需提供额外的缩略图，宿主会生成。主题不读取外部 URL，也不执行任何脚本或页面。
 
 主题包不需要运行时 SDK。TypeScript 项目可从 `@jieapi/plugin-sdk` 导入 `ThemePluginManifest` 与 `ThemePackSpec` 做类型检查。按[纯资源主题包](/advanced/plugin/packaging#纯资源主题包)打包并导入；启用后可在外观设置中选择整套主题，或在各外观项的下拉菜单选择单项来源。
 

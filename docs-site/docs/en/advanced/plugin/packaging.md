@@ -82,7 +82,7 @@ Declared files have their own per-file caps:
 | Tool JSON Schema | 256 KiB |
 | MCP configuration | 256 KiB |
 | Theme JSON | 128 KiB |
-| Theme icon image | 256 KiB |
+| Theme icon / glyph image | 256 KiB |
 | Theme background image | 4 MiB |
 
 ## Import and update
