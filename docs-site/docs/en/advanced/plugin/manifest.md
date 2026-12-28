@@ -116,7 +116,7 @@ Only these 5 keys are allowed inside `runtime`. `runtime` is mandatory when: `co
 | `skills` | array ≤ 64 | Skill Markdown | no |
 | `agents` | array ≤ 64 | Sub-agent definitions | no |
 | `workspaceTools` | array ≤ 64 | Page entries in the project tools drawer | no |
-| `modes` | array ≤ 16 | Plugin working modes shown in the "Plugin modes" group of the chat mode menu | no |
+| `modes` | array ≤ 16 | Plugin working modes shown below the built-in modes in the chat mode menu (separated by a divider) | no |
 | `uiEntries` | array ≤ 64 | Entries mounted into 14 host slots | only entries with a `handler` |
 | `dashboards` | array ≤ 2 | Custom panels above the chat input | yes |
 | `hooks` | array ≤ 64 | Lifecycle hooks | yes |
@@ -176,7 +176,7 @@ Each item declares a plugin-defined working mode. A mode adds no new permission 
 
 Runtime behavior:
 
-- Once the plugin is enabled, its modes appear in the "Plugin modes" group of the chat input mode menu. Selecting one stores the custom mode key on the session and permissions follow `baseMode`.
+- Once the plugin is enabled, its modes appear below the built-in modes in the chat input mode menu (separated by a divider). Selecting one stores the custom mode key on the session and permissions follow `baseMode`.
 - The effective tools are: the available tool set filtered by a non-empty `toolsAllow`, then `toolsDeny` removed. Custom modes always remove `planMode` so the session mode and custom mode cannot drift apart.
 - Disabling or uninstalling the plugin removes its modes immediately; if a session's stored key no longer resolves, the session falls back to its saved base permission mode.
 - A plugin config page can override manifest defaults by writing `data://modes.json` through the existing page bridge `aicode.fs.write`. The override file is `{ "modes": [ ... ] }`; when valid, the whole list replaces the manifest declaration. Up to 16 entries and at most 256 KiB. In override entries, `baseMode` is required (`build` / `plan` / `expert`; a missing or invalid value skips that entry) and `name` is required (string ≤ 200, localized values ≤ 600, unlike the manifest's ≤ 80 limit); `prompt` holds the prompt text inline (strings over 128 KiB characters become an empty string); other fields follow the table above. A missing, unparseable, oversized, or over-16-entry file falls back to manifest defaults, and invalid entries are skipped. The host re-reads the file when opening the mode menu or before sending a message, so saved changes take effect on the next turn.
